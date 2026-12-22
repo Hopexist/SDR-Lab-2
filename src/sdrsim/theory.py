@@ -5,7 +5,7 @@ from math import erfc, sqrt
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from sdrsim.signal import from_db
+from sdrsim.signal import from_db, to_db
 
 
 def q_function(x: ArrayLike) -> NDArray[np.float64]:
@@ -30,3 +30,17 @@ def ber_qpsk_phase_error(ebn0_db: ArrayLike, radians: float) -> NDArray[np.float
     a = np.sqrt(2 * from_db(ebn0_db))
     c, s = np.cos(radians), np.sin(radians)
     return 0.5 * (q_function(a * (c - s)) + q_function(a * (c + s)))
+
+
+def snr_dsb_sc(gamma_db: ArrayLike, radians: float = 0.0) -> NDArray[np.float64]:
+    """Output SNR in dB of coherently detected DSB-SC: gamma cos^2(phi) for a phase error phi."""
+    return np.asarray(gamma_db) + to_db(np.cos(radians) ** 2)
+
+
+def snr_dsb_lc(gamma_db: ArrayLike, mu: float, message_power: float) -> NDArray[np.float64]:
+    """Output SNR in dB of coherently detected DSB-LC, also the high-SNR limit of the envelope.
+
+    Only the sidebands carry the message: gamma mu^2 Pm / (1 + mu^2 Pm), Pm = 1/2 for a tone.
+    """
+    sidebands = mu**2 * message_power
+    return np.asarray(gamma_db) + to_db(sidebands / (1 + sidebands))

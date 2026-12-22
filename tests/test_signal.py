@@ -37,3 +37,24 @@ def test_conversions_reject_nonpositive_counts():
         signal.ebn0_to_esn0_db(0.0, bits_per_symbol=0)
     with pytest.raises(ValueError):
         signal.esn0_to_snr_db(0.0, sps=0)
+
+
+def test_analog_noise_variance_hand_value():
+    # gamma = P / (Nc W) with Nc = variance / fs: 2 * 48 / (10 * 5) = 1.92.
+    v = signal.analog_noise_variance(10.0, signal_power=2.0, fs=48e3, bandwidth=5e3)
+    assert v == pytest.approx(1.92)
+
+
+def test_output_snr_ignores_gain_and_offset():
+    t = np.arange(1000) / 1000
+    wanted = np.cos(2 * np.pi * 5 * t)
+    # An orthogonal tone at a tenth of the amplitude is a 20 dB error.
+    received = 3 + 0.2 * (wanted + 0.1 * np.sin(2 * np.pi * 9 * t))
+    assert signal.output_snr_db(received, wanted) == pytest.approx(20.0)
+
+
+def test_output_snr_rejects_bad_input():
+    with pytest.raises(ValueError, match="length"):
+        signal.output_snr_db(np.ones(3), np.ones(4))
+    with pytest.raises(ValueError, match="constant"):
+        signal.output_snr_db(np.arange(3.0), np.ones(3))

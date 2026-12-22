@@ -5,7 +5,7 @@ short report.
 
 - [x] Phase 0: foundations
 - [x] Phase 1: channel core, and the first BER curve
-- [ ] Phase 2: AM
+- [x] Phase 2: AM
 - [ ] Phase 3: FM
 - [ ] Phase 4: QPSK waveform and synchronization
 - [ ] Phase 5: remaining impairments and the BER study
@@ -70,6 +70,28 @@ Done when:
 - With no noise the message is recovered, away from the filter edges.
 - Output SNR is within 0.5 dB of theory at γ = 30 dB.
 - Figures show the envelope detector falling away from the coherent one at low SNR, and distortion for μ > 1.
+
+Result: all met (seed 1, μ = 0.8, tone message, 1 million samples per point).
+
+| γ | DSB-SC (theory) | DSB-LC coherent (theory) | DSB-LC envelope |
+|---|---|---|---|
+| 30 dB | 30.06 (30.00) | 23.90 (23.85) | 23.95 |
+| 10 dB | 10.06 (10.00) | 3.91 (3.85) | 3.74 |
+| 0 dB | 0.05 (0.00) | -6.10 (-6.15) | -9.33 |
+| -10 dB | -9.96 (-10.00) | -16.12 (-16.15) | -26.68 |
+
+![AM output SNR](img/am_snr.png)
+![Over-modulation](img/am_overmodulation.png)
+
+Two small effects, both checked:
+- Everything reads about 0.05 dB high. The real lowpass has a noise bandwidth of 4935 Hz, not the ideal 5000 Hz, which
+  is worth 0.053 dB.
+- At moderate SNR the envelope detector beats the coherent one by about 0.1 dB. Part is its second filter. The rest is
+  real: 1 + μm is never negative and neither is a magnitude, so impossible values are rejected near the troughs. It
+  vanishes at μ = 0.3, and clipping the coherent output at zero gains too.
+
+The detected envelope has no simple closed form after its second filter. Before that filter it is Rice distributed, and
+the tests check it against the exact moments, including below threshold.
 
 ## Phase 3: FM
 

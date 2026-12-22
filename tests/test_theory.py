@@ -25,3 +25,11 @@ def test_phase_error_limits():
     np.testing.assert_allclose(
         theory.ber_qpsk_phase_error(db, 0.2), theory.ber_qpsk_phase_error(db, -0.2)
     )
+
+
+def test_am_output_snr_hand_values():
+    assert theory.snr_dsb_sc(30.0) == pytest.approx(30.0)
+    assert theory.snr_dsb_sc(30.0, np.radians(60)) == pytest.approx(30 - 6.0206, abs=1e-4)
+    # mu = 1 with a tone: a third of the power is message, so the penalty is 4.771 dB.
+    assert theory.snr_dsb_lc(30.0, 1.0, 0.5) == pytest.approx(30 - 4.7712, abs=1e-4)
+    assert theory.snr_dsb_lc(30.0, 0.8, 0.5) == pytest.approx(23.8458, abs=1e-3)

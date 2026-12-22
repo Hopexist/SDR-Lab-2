@@ -52,3 +52,30 @@ def noise_variance(esn0_db: ArrayLike) -> NDArray[np.float64] | np.float64:
     Half goes on I and half on Q. It does not depend on sps, because pulses have unit energy.
     """
     return from_db(-np.asarray(esn0_db))
+
+
+def analog_noise_variance(
+    gamma_db: ArrayLike, signal_power: float, fs: float, bandwidth: float
+) -> NDArray[np.float64] | np.float64:
+    """Total complex noise variance per sample for an analog link at input SNR gamma.
+
+    gamma = P / (Nc W) compares the signal power P with the noise in the message bandwidth W (Hz).
+    The noise density is Nc = variance / fs, so variance = P fs / (gamma W).
+    """
+    return signal_power * fs / (from_db(gamma_db) * bandwidth)
+
+
+def output_snr_db(received: NDArray, wanted: NDArray) -> float:
+    """SNR of a real demodulated signal, counting everything that is not `wanted` as noise.
+
+    Fits received = a wanted + b by least squares, so gain and DC offset don't matter, and returns
+    the power of the fitted part over the power of the rest. Distortion counts as noise.
+    """
+    if len(received) != len(wanted):
+        raise ValueError("received and wanted must have the same length")
+    w = wanted - np.mean(wanted)
+    r = received - np.mean(received)
+    if not np.any(w):
+        raise ValueError("wanted must not be constant")
+    fitted = np.dot(r, w) / np.dot(w, w) * w
+    return float(to_db(power(fitted) / power(r - fitted)))
