@@ -3,7 +3,7 @@
 Conventions, layout and working rules are in [CLAUDE.md](../CLAUDE.md). Each phase ends with green tests, a commit and a
 short report.
 
-- [ ] Phase 0: foundations
+- [x] Phase 0: foundations
 - [ ] Phase 1: channel core, and the first BER curve
 - [ ] Phase 2: AM
 - [ ] Phase 3: FM
@@ -22,6 +22,9 @@ Done when:
 - RRC convolved with itself, sampled at the symbol rate, has residual ISI below -40 dB (β = 0.35, span 10).
 - Lowpass and Welch agree with scipy.
 - dB conversions are checked against hand-computed values.
+
+Result: all met, 50 tests. RRC pair ISI is -42.9 dB. The RRC taps are also checked against a numerical integral of the
+square-root raised-cosine spectrum, for roll-offs that put samples exactly on the singular points.
 
 ## Phase 1: channel core, and the first BER curve
 
