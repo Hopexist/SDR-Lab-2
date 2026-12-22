@@ -29,6 +29,30 @@ def loop_gains(
     return 4 * damping * theta / scale, 4 * theta**2 / scale
 
 
+def estimate_level(x: NDArray, sps: int, beta: float, max_offset: float) -> float:
+    """Amplitude of the symbols, sqrt(Es), in a received waveform with white noise.
+
+    The loops assume Es = 1, so the receiver divides by this. The band outside the signal, beyond
+    (1 + beta)/2 + max_offset symbol rates, holds only noise. Its density gives N0, and then
+    Es = sps (total power - N0). If roll-off and offset leave no such band, noise is not removed.
+
+    x may have quiet space around the frame: only blocks of about 256 symbols with at least half
+    the signal power of the strongest block count.
+    """
+    if not np.any(x):
+        return 1.0
+    f = np.fft.fftfreq(len(x), 1 / sps)
+    idle = np.abs(np.fft.fft(x)[np.abs(f) > (1 + beta) / 2 + max_offset]) ** 2 / len(x)
+    noise = float(np.mean(idle)) if len(idle) else 0.0
+    samples = np.abs(x) ** 2
+    blocks = np.array_split(samples, max(1, len(x) // (256 * sps)))
+    signal = np.array([np.mean(block) for block in blocks]) - noise
+    present = signal >= signal.max() / 2
+    total = float(np.mean(np.concatenate([b for b, on in zip(blocks, present, strict=True) if on])))
+    # With no signal the difference is around zero; the floor keeps the result usable.
+    return float(np.sqrt(sps * max(total - noise, 1e-3 * total)))
+
+
 def estimate_frequency(x: NDArray, fs: float, max_offset: float) -> float:
     """Coarse carrier frequency offset in the units of fs, by the 4th-power method.
 
@@ -42,7 +66,8 @@ def estimate_frequency(x: NDArray, fs: float, max_offset: float) -> float:
     peak = int(np.argmax(np.where(np.abs(f) <= 4 * max_offset, spectrum, 0)))
     # Fit a parabola through the peak and its neighbours to read between the bins.
     left, middle, right = spectrum[[peak - 1, peak, (peak + 1) % size]]
-    fraction = 0.5 * (left - right) / (left - 2 * middle + right)
+    curvature = left - 2 * middle + right
+    fraction = 0.5 * (left - right) / curvature if curvature else 0.0  # zero only for silence
     return float((f[peak] + fraction * fs / size) / 4)
 
 

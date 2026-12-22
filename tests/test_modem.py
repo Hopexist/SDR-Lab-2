@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from sdrsim import ber, channel, theory
+from sdrsim.digital import sync
 from sdrsim.digital.modem import Modem
 from sdrsim.signal import noise_variance
 
@@ -51,3 +52,38 @@ def test_full_receiver_loses_less_than_half_a_db():
     )  # fmt: skip
     needed = theory.ebn0_db_qpsk(point.ber)
     assert -0.1 < 7.0 - needed < 0.5
+
+
+@pytest.mark.parametrize("gain", [1e-3, 0.1, 3.0, 100.0])
+def test_receiver_does_not_depend_on_the_signal_level(gain):
+    modem = Modem()
+    bits = np.random.default_rng(3).integers(0, 2, 4000)
+    x = channel.awgn(modem.transmit(bits), noise_variance(8.0), np.random.default_rng(4))
+    expected, got = modem.receive(x, len(bits)), modem.receive(gain * x, len(bits))
+    np.testing.assert_array_equal(got.bits, expected.bits)
+    np.testing.assert_allclose(got.corrected, expected.corrected, atol=1e-6)
+
+
+@pytest.mark.parametrize("esn0_db", [3.0, 10.0, 60.0])
+def test_level_estimate_is_not_fooled_by_noise(esn0_db):
+    modem = Modem()
+    bits = np.random.default_rng(5).integers(0, 2, 20_000)
+    x = channel.awgn(modem.transmit(bits), noise_variance(esn0_db), np.random.default_rng(6))
+    level = sync.estimate_level(5 * x, modem.sps, modem.beta, modem.max_frequency)
+    assert level == pytest.approx(5.0, rel=0.02)
+
+
+def test_silence_does_not_crash():
+    assert len(Modem().receive(np.zeros(8000), 100).bits) <= 100
+
+
+@pytest.mark.parametrize("esn0_db", [6.0, 15.0])
+def test_quiet_space_around_the_frame_does_not_bias_the_level(esn0_db):
+    """The frame fills about 10% of the capture, and the noise all of it."""
+    modem = Modem()
+    bits = np.random.default_rng(7).integers(0, 2, 4000)
+    frame = modem.transmit(bits)
+    x = np.concatenate([np.zeros(5 * len(frame)), frame, np.zeros(4 * len(frame))])
+    x = channel.awgn(x, noise_variance(esn0_db), np.random.default_rng(8))
+    level = sync.estimate_level(x, modem.sps, modem.beta, modem.max_frequency)
+    assert level == pytest.approx(1.0, rel=0.05)

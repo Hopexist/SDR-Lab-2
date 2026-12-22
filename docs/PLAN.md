@@ -9,7 +9,7 @@ short report.
 - [x] Phase 3: FM
 - [x] Phase 4: QPSK waveform and synchronization
 - [x] Phase 5: remaining impairments and the BER study
-- [ ] Phase 6: README, CI and cross-check with sdr-web
+- [x] Phase 6: README, CI and cross-check with sdr-web
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -151,11 +151,11 @@ seed 1, at least about 100 frames and 1000 errors per point:
 
 | Eb/N0 | Theory | Ideal sync | Full receiver | Loss (95% interval) |
 |---|---|---|---|---|
-| 8 dB | 1.91e-4 | 1.88e-4 | 2.42e-4 | 0.16 dB (0.11 to 0.20) |
+| 8 dB | 1.91e-4 | 1.88e-4 | 2.43e-4 | 0.16 dB (0.12 to 0.20) |
 | 7 dB | 7.73e-4 | 7.85e-4 | 8.86e-4 | 0.11 dB (0.07 to 0.15) |
 | 4 dB | 1.25e-2 | 1.26e-2 | 1.40e-2 | 0.17 dB (0.15 to 0.19) |
 | 1 dB | 5.63e-2 | 5.67e-2 | 7.18e-2 | 0.71 dB |
-| 0 dB | 7.87e-2 | 7.88e-2 | 1.68e-1 | 3.35 dB |
+| 0 dB | 7.87e-2 | 7.88e-2 | 1.77e-1 | 3.66 dB |
 
 ![Receiver stages](img/qpsk_stages.png)
 ![Loops locking](img/qpsk_loops.png)
@@ -209,18 +209,18 @@ Result: every impairment is checked on its own against a formula, and all of the
 - **SQNR:** `6.02 N + 1.76 dB − backoff` is off by up to 0.6 dB when a sine spans few steps. With the exact Bessel
   correction it holds to 0.05 dB.
 
-Loss of the full receiver at 7 dB (4 million bits each, at least 3600 errors):
+Loss of the full receiver at 7 dB (4 million bits each, at least 3600 errors, re-measured in Phase 6):
 
 | Impairment | Loss | 95% interval |
 |---|---|---|
 | None | 0.13 dB | 0.11 to 0.16 |
 | Clock 50 ppm | 0.15 dB | 0.13 to 0.18 |
 | ADC, 6 bits | 0.14 dB | 0.11 to 0.16 |
-| IQ imbalance, 0.5 dB and 3° | 0.18 dB | 0.16 to 0.21 |
-| Phase noise, linewidth 1e-5 of the symbol rate | 0.19 dB | 0.17 to 0.22 |
+| IQ imbalance, 0.5 dB and 3° | 0.18 dB | 0.15 to 0.20 |
+| Phase noise, linewidth 1e-5 of the symbol rate | 0.19 dB | 0.16 to 0.22 |
 | DC offset, 0.02 (4% of the signal's rms) | 0.21 dB | 0.19 to 0.24 |
 | ADC, 4 bits | 0.31 dB | 0.28 to 0.33 |
-| All of the above, with 6 bits | 0.31 dB | 0.28 to 0.33 |
+| All of the above, with 6 bits | 0.30 dB | 0.28 to 0.33 |
 
 Not covered: the full receiver in fading or multipath, which needs channel estimation and an equalizer, and slow
 fading, where fades must be counted instead of bits.
@@ -231,6 +231,39 @@ fading, where fades must be counted instead of bits.
 - GitHub Actions: ruff and fast tests on each push.
 - Compare with sdr-web on the same settings. The random generators differ, so compare BER within intervals, not samples;
   deterministic parts (RRC taps, theory curves) can be compared numerically.
+
+Result: done. `tools/sdr_web_reference.mjs` runs sdr-web's unmodified code in Node and stores its results, so the tests
+in `tests/test_sdr_web.py` need neither. Python uses 2 million bits per case and sdr-web 8 million (4 million for
+phase error, fading, multipath and the 2-bit ADC), seed 1 on both sides:
+
+| Case | Python (errors) | sdr-web (errors) | z |
+|---|---|---|---|
+| AWGN, 7 dB | 7.67e-4 (1533) | 7.71e-4 (6169) | -0.2 |
+| 20° phase error, 7 dB | 1.463e-2 (29262) | 1.468e-2 (58705) | -0.4 |
+| Rayleigh, 15 dB | 7.69e-3 (15382) | 7.70e-3 (30812) | -0.2 |
+| Rician, K = 10 dB, 9 dB | 1.32e-3 (2634) | 1.40e-3 (5599) | -2.6 |
+| Echo of 0.4, 9 dB | 6.66e-3 (13312) | 6.70e-3 (26812) | -0.7 |
+| 2-bit ADC, 7 dB | 5.50e-3 (10993) | 5.46e-3 (21829) | +0.6 |
+| 4-bit ADC, 7 dB | 9.96e-4 (1992) | 9.62e-4 (7698) | +1.4 |
+| Full receiver, 7 dB | 9.04e-4 (1808) | 9.17e-4 (7338) | -0.6 |
+| Same, linewidth 5e-5 | 1.28e-3 (2568) | 1.30e-3 (10424) | -0.7 |
+
+- **Rician** is the largest gap. It is chance: 40 other seeds of the Python link give 55,346 errors for 55,375 expected.
+- RRC taps agree to 1e-12 and theory curves to 1e-6. This receiver decodes a 12 dB transmission made by sdr-web, with
+  frequency, timing and phase offsets, without errors.
+- Output SNR agrees within 0.03 dB for coherent AM, 0.06 dB for FM and 0.23 dB for the envelope detector, where only
+  this project filters before detection.
+- **Different conventions:** sdr-web states the AM γ relative to the carrier, this project relative to all signal power
+  (1.2 dB apart at μ = 0.8). It also scales multipath taps to unit energy. The tests convert both.
+
+A review of the earlier phases found three bugs, now fixed and tested:
+- The receiver only worked near unit level, because the loops assume Es = 1. It now estimates the level first, using the
+  empty part of the band to remove the noise power and skipping quiet space around the frame.
+- `multipath` crashed if an echo arrived after the signal had ended.
+- The receiver crashed on pure silence.
+
+Figures and numbers from the full receiver were measured again. Only 0 dB moved noticeably (3.35 to 3.66 dB), where the
+result depends on how many frames slip.
 
 ## Checked before planning
 

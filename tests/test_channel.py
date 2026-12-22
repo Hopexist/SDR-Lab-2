@@ -204,3 +204,8 @@ def test_iq_imbalance_hand_values():
     # Q' = g (Q cos phi + I sin phi) with g = 2 (6.0206 dB) and phi = 30 degrees; I is untouched.
     y = channel.iq_imbalance(np.array([1, 1j]), gain_db=20 * np.log10(2), phase_deg=30.0)
     np.testing.assert_allclose(y, [1 + 1j, 1j * np.sqrt(3)], atol=1e-12)
+
+
+def test_an_echo_later_than_the_signal_is_dropped():
+    x = np.ones(10, complex)
+    np.testing.assert_array_equal(channel.multipath(x, [1, 0.5], spacing=12), x)

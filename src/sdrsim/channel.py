@@ -65,7 +65,7 @@ def multipath(x: NDArray, taps: ArrayLike, spacing: int = 1) -> NDArray[np.compl
     y = np.zeros(len(x), complex)
     for i, gain in enumerate(np.atleast_1d(taps)):
         late = i * spacing
-        y[late:] += gain * x[: len(x) - late]
+        y[late:] += gain * x[: max(len(x) - late, 0)]
     return y
 
 

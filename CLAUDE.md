@@ -5,9 +5,8 @@
 A software-defined radio in simulation, as a Python library: AM, FM and QPSK modulators and demodulators, a channel
 with noise and impairments, and Monte Carlo BER curves plotted against theory. No radio hardware.
 
-**Status:** Phases 0 to 5 are done; Phase 6 (README, CI, cross-check with sdr-web) is next. The phases, equations and
-pass limits are in [docs/PLAN.md](docs/PLAN.md); read the relevant phase before starting it, and update its checklist
-when it is done.
+**Status:** all planned phases (0 to 6) are done. The equations, pass limits and measured results are in
+[docs/PLAN.md](docs/PLAN.md). Anything new, such as real IQ recordings, needs its own phase there first.
 
 **Relation to [sdr-web](https://github.com/Hopexist/sdr-web):** that repo is the finished browser version (plain JS, live
 site). This one is the Python reference: vectorized, scriptable, with publication-quality figures. Don't rebuild the
@@ -44,7 +43,7 @@ uv run ruff check .                      # lint
 uv run python examples/ber_qpsk.py       # regenerate one script's figures into docs/img/
 ```
 
-## Layout (target)
+## Layout
 
 ```
 src/sdrsim/
@@ -60,6 +59,7 @@ src/sdrsim/
   plotting.py   the only module that imports matplotlib
 examples/       one script per figure
 tests/
+tests/data/     results of sdr-web, made by tools/sdr_web_reference.mjs (needs Node and a clone)
 docs/           PLAN.md, img/
 ```
 

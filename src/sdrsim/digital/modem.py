@@ -65,7 +65,11 @@ class Modem:
         return qpsk.shape(symbols, self.sps, self.taps)
 
     def receive(self, x: NDArray, n_bits: int) -> Received:
-        """Recover up to n_bits payload bits; fewer if the frame was found too late in x."""
+        """Recover up to n_bits payload bits; fewer if the frame was found too late in x.
+
+        x may have any constant level: it is scaled to Es = 1 first.
+        """
+        x = x / sync.estimate_level(x, self.sps, self.beta, self.max_frequency)
         # The matched filter comes first to cut noise before the 4th power, then again on the
         # corrected signal, because an offset pushes part of the spectrum out of the filter.
         rough = qpsk.matched_filter(x, self.taps)
