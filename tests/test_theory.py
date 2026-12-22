@@ -33,3 +33,23 @@ def test_am_output_snr_hand_values():
     # mu = 1 with a tone: a third of the power is message, so the penalty is 4.771 dB.
     assert theory.snr_dsb_lc(30.0, 1.0, 0.5) == pytest.approx(30 - 4.7712, abs=1e-4)
     assert theory.snr_dsb_lc(30.0, 0.8, 0.5) == pytest.approx(23.8458, abs=1e-3)
+
+
+def test_fm_hand_values():
+    # 3 * 25 / 2 = 37.5, or 15.74 dB, for a tone at beta = 5.
+    assert theory.snr_fm(30.0, 5.0, 0.5) == pytest.approx(45.7403, abs=1e-4)
+    # The usual textbook figure for 75 us and 15 kHz is about 13 dB.
+    assert theory.deemphasis_gain_db(15e3) == pytest.approx(13.2, abs=0.05)
+
+
+def test_fm_click_model_joins_the_simple_formula_at_high_cnr():
+    for beta in (1.0, 5.0):
+        gamma_db = 20 + 10 * np.log10(2 * (beta + 1))
+        simple = theory.snr_fm(gamma_db, beta, 0.5)
+        assert theory.snr_fm_clicks(20.0, beta) == pytest.approx(simple, abs=1e-3)
+        assert theory.snr_fm_clicks(5.0, beta) < simple - 15 - 5
+
+
+def test_fm_click_model_keeps_the_input_shape():
+    assert np.shape(theory.snr_fm_clicks(10.0, 5.0)) == ()
+    assert np.shape(theory.snr_fm_clicks(np.arange(4.0), 5.0)) == (4,)

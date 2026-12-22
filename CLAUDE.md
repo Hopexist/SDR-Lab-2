@@ -5,7 +5,7 @@
 A software-defined radio in simulation, as a Python library: AM, FM and QPSK modulators and demodulators, a channel
 with noise and impairments, and Monte Carlo BER curves plotted against theory. No radio hardware.
 
-**Status:** Phases 0 to 2 are done; Phase 3 (FM) is next. The phases, equations and pass limits are in [docs/PLAN.md](docs/PLAN.md); read the
+**Status:** Phases 0 to 3 are done; Phase 4 (QPSK waveform and synchronization) is next. The phases, equations and pass limits are in [docs/PLAN.md](docs/PLAN.md); read the
 relevant phase before starting it, and update its checklist when it is done.
 
 **Relation to [sdr-web](https://github.com/Hopexist/sdr-web):** that repo is the finished browser version (plain JS, live

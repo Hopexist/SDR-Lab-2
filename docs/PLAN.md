@@ -6,7 +6,7 @@ short report.
 - [x] Phase 0: foundations
 - [x] Phase 1: channel core, and the first BER curve
 - [x] Phase 2: AM
-- [ ] Phase 3: FM
+- [x] Phase 3: FM
 - [ ] Phase 4: QPSK waveform and synchronization
 - [ ] Phase 5: remaining impairments and the BER study
 - [ ] Phase 6: README, CI and cross-check with sdr-web
@@ -106,6 +106,27 @@ Done when:
 - 99% of the signal power is inside the Carson bandwidth for the tested settings.
 - Output SNR is within 0.5 dB of theory well above threshold.
 - A figure of output SNR against CNR, for several β, shows the threshold near 10 dB CNR.
+
+Result: all met (seed 1, tone message, W = 15 kHz, 1 million samples per point). Better than planned: Rice's click model
+gives a theory curve through the threshold, where the simple formula fails.
+
+| β | CNR | Simulated | Click model | Simple formula |
+|---|---|---|---|---|
+| 5 | 20 dB | 46.7 dB | 46.5 dB | 46.5 dB |
+| 5 | 8 dB | 29.1 dB | 28.9 dB | 34.5 dB |
+| 5 | 5 dB | 16.0 dB | 16.0 dB | 31.5 dB |
+| 10 | 8 dB | 31.5 dB | 32.8 dB | 43.2 dB |
+
+Threshold (output 1 dB below the simple formula): 8.8, 9.4 and 10.7 dB CNR for β = 2, 5 and 10.
+
+![FM threshold](img/fm_threshold.png)
+![FM clicks](img/fm_clicks.png)
+
+- Results above threshold read about 0.2 dB high, mostly because the audio filter starts to cut just below W, where FM
+  noise is strongest (0.17 dB in the tests, computed from the filter's response).
+- The click model is approximate: up to 0.6 dB off for β = 2 and 5, and up to 1.3 dB for β = 10 near threshold. That
+  last gap was not investigated.
+- The click rate itself, counted directly on a noisy carrier, agrees with Rice's formula.
 
 ## Phase 4: QPSK waveform and synchronization
 

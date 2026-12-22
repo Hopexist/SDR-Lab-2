@@ -10,14 +10,15 @@ from numpy.typing import NDArray
 from sdrsim.filters import fir_filter
 
 
-def _check_message(m: NDArray) -> None:
+def check_message(m: NDArray) -> None:
+    """Reject messages that leave the range -1 to 1."""
     if np.max(np.abs(m), initial=0.0) > 1 + 1e-9:
         raise ValueError("message must stay within -1 to 1")
 
 
 def modulate_sc(m: NDArray) -> NDArray[np.complex128]:
     """DSB-SC (suppressed carrier): s = m. All the power is message."""
-    _check_message(m)
+    check_message(m)
     return m.astype(complex)
 
 
@@ -26,7 +27,7 @@ def modulate_lc(m: NDArray, mu: float) -> NDArray[np.complex128]:
 
     For mu <= 1 the signal never goes negative, so its envelope is the message plus a constant.
     """
-    _check_message(m)
+    check_message(m)
     if mu <= 0:
         raise ValueError(f"mu must be positive, got {mu}")
     return (1 + mu * m).astype(complex)
