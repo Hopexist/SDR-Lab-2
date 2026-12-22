@@ -20,11 +20,11 @@ MARKERS = ("o", "s", "D")
 
 @dataclass(frozen=True)
 class BerCurve:
-    """One configuration: simulated points and the theory function of Eb/N0 in dB."""
+    """One configuration: simulated points and, if known, theory as a function of Eb/N0 in dB."""
 
     label: str
     points: Sequence[BerPoint]
-    theory: Callable[[np.ndarray], np.ndarray]
+    theory: Callable[[np.ndarray], np.ndarray] | None = None
 
 
 def _style(ax: Axes, title: str, xlabel: str, ylabel: str) -> None:
@@ -41,6 +41,7 @@ def _style(ax: Axes, title: str, xlabel: str, ylabel: str) -> None:
 def ber_figure(curves: Sequence[BerCurve], title: str) -> Figure:
     """BER against Eb/N0: theory as lines, simulation as markers with 95% intervals.
 
+    Curves are named at their ends, or in the legend if any has no theory line to name.
     A point with no errors is drawn as a downward triangle at its upper bound, never as zero.
     """
     if not 1 <= len(curves) <= len(SERIES):
@@ -48,14 +49,18 @@ def ber_figure(curves: Sequence[BerCurve], title: str) -> Figure:
     fig = Figure(figsize=(7.5, 5.2), layout="constrained", facecolor="white")
     ax = fig.add_subplot()
     ax.set_yscale("log")
+    name_at_end = all(c.theory for c in curves)
     for curve, color, marker in zip(curves, SERIES, MARKERS, strict=False):
-        db = [p.ebn0_db for p in curve.points]
-        x = np.linspace(min(db), max(db), 200)
-        y = curve.theory(x)
-        ax.plot(x, y, color=color, lw=2, zorder=2)
-        ax.annotate(
-            curve.label, (x[-1], y[-1]), (10, 0), textcoords="offset points", va="center", color=INK
-        )
+        if curve.theory:
+            db = [p.ebn0_db for p in curve.points]
+            x = np.linspace(min(db), max(db), 200)
+            y = curve.theory(x)
+            ax.plot(x, y, color=color, lw=2, zorder=2)
+            if name_at_end:
+                ax.annotate(
+                    curve.label, (x[-1], y[-1]), (10, 0), textcoords="offset points",
+                    va="center", color=INK,
+                )  # fmt: skip
         seen = [p for p in curve.points if p.errors]
         if seen:
             rate = np.array([p.ber for p in seen])
@@ -84,18 +89,16 @@ def ber_figure(curves: Sequence[BerCurve], title: str) -> Figure:
             zorder=3,
         )
 
-    key = [
-        Line2D([], [], color=MUTED, lw=2, label="Theory"),
-        Line2D(
-            [],
-            [],
-            color=MUTED,
-            marker="o",
-            ls="",
-            ms=4,
-            label="Simulated, 95% interval",
-        ),
-    ]
+    key = [Line2D([], [], color=MUTED if name_at_end else SERIES[0], lw=2, label="Theory")]
+    if name_at_end:
+        key.append(
+            Line2D([], [], color=MUTED, marker="o", ls="", ms=4, label="Simulated, 95% interval")
+        )
+    else:
+        key += [
+            Line2D([], [], color=c, marker=m, ls="", ms=4, label=f"{curve.label}, 95% interval")
+            for curve, c, m in zip(curves, SERIES, MARKERS, strict=False)
+        ]
     if any(not p.errors for c in curves for p in c.points):
         key.append(
             Line2D(
@@ -155,5 +158,45 @@ def recovery_figure(
         ax.title.set_fontsize(11)
     axes[-1].set_xlabel("Time (ms)")
     axes[0].legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, frameon=False)
+    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13)
+    return fig
+
+
+def constellation_figure(panels: Sequence[tuple[str, np.ndarray]], title: str) -> Figure:
+    """Scatter plots of complex samples side by side, one per (name, samples)."""
+    fig = Figure(figsize=(3.1 * len(panels), 4.3), layout="constrained", facecolor="white")
+    axes = fig.subplots(1, len(panels), sharex=True, sharey=True, squeeze=False)[0]
+    for ax, (name, z) in zip(axes, panels, strict=True):
+        ax.plot(z.real, z.imag, ".", color=SERIES[0], ms=4, alpha=0.35, mec="none")
+        _style(ax, name, "I", "")
+        ax.title.set_fontsize(11)
+        ax.set(xlim=(-1.8, 1.8), ylim=(-1.8, 1.8), aspect="equal")
+    axes[0].set_ylabel("Q")
+    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13)
+    return fig
+
+
+def eye_figure(x: np.ndarray, sps: int, first: int, traces: int, title: str) -> Figure:
+    """Overlay two-symbol slices of a real waveform; `first` is the sample index of a symbol."""
+    fig = Figure(figsize=(7.5, 4.2), layout="constrained", facecolor="white")
+    ax = fig.add_subplot()
+    t = np.arange(-sps, sps + 1) / sps
+    slices = np.array([x[first + n * sps - sps : first + n * sps + sps + 1] for n in range(traces)])
+    ax.plot(t, slices.T, color=SERIES[0], lw=1, alpha=0.12)
+    _style(ax, title, "Time from the symbol instant (symbols)", "I")
+    return fig
+
+
+def traces_figure(
+    x: np.ndarray, panels: Sequence[tuple[str, str, np.ndarray]], xlabel: str, title: str
+) -> Figure:
+    """Stacked line plots sharing x, one per (name, y label, values)."""
+    fig = Figure(figsize=(7.5, 2.4 * len(panels) + 0.6), layout="constrained", facecolor="white")
+    axes = fig.subplots(len(panels), 1, sharex=True, squeeze=False)[:, 0]
+    for ax, (name, ylabel, y) in zip(axes, panels, strict=True):
+        ax.plot(x, y, color=SERIES[0], lw=1.5)
+        _style(ax, name, "", ylabel)
+        ax.title.set_fontsize(11)
+    axes[-1].set_xlabel(xlabel)
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13)
     return fig

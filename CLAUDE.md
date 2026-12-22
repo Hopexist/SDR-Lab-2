@@ -5,7 +5,7 @@
 A software-defined radio in simulation, as a Python library: AM, FM and QPSK modulators and demodulators, a channel
 with noise and impairments, and Monte Carlo BER curves plotted against theory. No radio hardware.
 
-**Status:** Phases 0 to 3 are done; Phase 4 (QPSK waveform and synchronization) is next. The phases, equations and pass limits are in [docs/PLAN.md](docs/PLAN.md); read the
+**Status:** Phases 0 to 4 are done; Phase 5 (remaining impairments and the BER study) is next. The phases, equations and pass limits are in [docs/PLAN.md](docs/PLAN.md); read the
 relevant phase before starting it, and update its checklist when it is done.
 
 **Relation to [sdr-web](https://github.com/Hopexist/sdr-web):** that repo is the finished browser version (plain JS, live
@@ -51,7 +51,8 @@ src/sdrsim/
   filters.py    windowed-sinc lowpass, RRC taps, FIR with delay removal
   spectrum.py   Welch PSD
   analog/       am.py, fm.py
-  digital/      qpsk.py (map/demap, shaping), sync.py (CFO, timing, carrier, frame)
+  digital/      qpsk.py (map/demap, shaping), sync.py (CFO, timing, carrier, frame),
+                modem.py (frame format, complete transmitter and receiver)
   channel.py    one function per impairment, plus Channel([...]) to chain them
   theory.py     closed-form BER and output SNR
   ber.py        Monte Carlo harness, stop rules, Wilson intervals

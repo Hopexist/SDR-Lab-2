@@ -61,3 +61,17 @@ def test_frequency_offset_hand_values():
 
 def test_from_db_noise_variance_agree():
     assert noise_variance(7.0) == pytest.approx(1 / from_db(7.0))
+
+
+@pytest.mark.parametrize("samples", [0.0, 0.3, 1.0, -2.75])
+def test_delay_shifts_a_tone_by_a_fraction_of_a_sample(samples):
+    n = np.arange(400)
+    tone = np.exp(2j * np.pi * 0.1 * n)
+    expected = np.exp(2j * np.pi * 0.1 * (n - samples))
+    np.testing.assert_allclose(channel.delay(tone, samples), expected, atol=1e-12)
+
+
+def test_whole_sample_delay_moves_an_impulse_later():
+    x = np.zeros(64)
+    x[10] = 1
+    np.testing.assert_allclose(channel.delay(x, 3), np.roll(x, 3), atol=1e-12)

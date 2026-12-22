@@ -28,3 +28,13 @@ def phase_offset(x: NDArray, radians: float) -> NDArray[np.complex128]:
 def frequency_offset(x: NDArray, hz: float, fs: float) -> NDArray[np.complex128]:
     """Shift the spectrum up by hz: x[n] e^(j 2 pi hz n / fs). The phase is zero at n = 0."""
     return x * np.exp(2j * np.pi * hz / fs * np.arange(len(x)))
+
+
+def delay(x: NDArray, samples: float) -> NDArray[np.complex128]:
+    """Delay by any number of samples, whole or fractional; negative values advance.
+
+    A delay is a phase ramp in frequency, which is exact for band-limited signals. The FFT makes
+    it circular: what leaves one end enters the other, so leave quiet space at the ends.
+    """
+    ramp = np.exp(-2j * np.pi * np.fft.fftfreq(len(x)) * samples)
+    return np.fft.ifft(np.fft.fft(x) * ramp)

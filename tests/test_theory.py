@@ -53,3 +53,8 @@ def test_fm_click_model_joins_the_simple_formula_at_high_cnr():
 def test_fm_click_model_keeps_the_input_shape():
     assert np.shape(theory.snr_fm_clicks(10.0, 5.0)) == ()
     assert np.shape(theory.snr_fm_clicks(np.arange(4.0), 5.0)) == (4,)
+
+
+def test_required_ebn0_inverts_the_ber_formula():
+    for db in (0.0, 6.79, 10.0):
+        assert theory.ebn0_db_qpsk(float(theory.ber_qpsk_awgn(db))) == pytest.approx(db)

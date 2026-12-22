@@ -35,3 +35,18 @@ def test_snr_curve_without_theory_draws_only_the_measurement():
 def test_recovery_figure_has_one_panel_per_signal():
     t = np.arange(5.0)
     assert len(plotting.recovery_figure(t, t, [("a", t), ("b", t)], "t").axes) == 2
+
+
+def test_ber_figure_names_curves_in_the_legend_when_one_has_no_theory():
+    bare = plotting.BerCurve("receiver", [BerPoint(0.0, 90, 1000)])
+    fig = plotting.ber_figure([curve(BerPoint(0.0, 80, 1000)), bare], "t")
+    names = [text.get_text() for text in fig.axes[0].get_legend().get_texts()]
+    assert names == ["Theory", "label, 95% interval", "receiver, 95% interval"]
+
+
+def test_receiver_figures_draw():
+    z = np.exp(1j * np.arange(100.0))
+    plotting.constellation_figure([("a", z), ("b", z)], "t").savefig(io.BytesIO())
+    plotting.traces_figure(z.real, [("a", "y", z.imag)], "x", "t").savefig(io.BytesIO())
+    eye = plotting.eye_figure(z.real, sps=4, first=8, traces=5, title="t")
+    assert len(eye.axes[0].lines) == 5

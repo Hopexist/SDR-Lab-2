@@ -11,6 +11,8 @@ import numpy as np
 
 from sdrsim import channel
 from sdrsim.digital import qpsk
+from sdrsim.digital.modem import Modem
+from sdrsim.filters import rrc_taps
 from sdrsim.signal import ebn0_to_esn0_db, noise_variance
 
 Link = Callable[[float, int, np.random.Generator], int]
@@ -98,5 +100,40 @@ def qpsk_symbol_link(phase_error: float = 0.0) -> Link:
         variance = noise_variance(ebn0_to_esn0_db(ebn0_db, qpsk.BITS_PER_SYMBOL))
         received = channel.awgn(symbols, variance, rng)
         return int(np.count_nonzero(qpsk.demap(received) != bits))
+
+    return link
+
+
+def qpsk_waveform_link(sps: int = 4, beta: float = 0.35, span: int = 10) -> Link:
+    """QPSK with RRC pulses and a matched filter, sampled at exactly the right instants."""
+    taps = rrc_taps(beta, sps, span)
+
+    def link(ebn0_db: float, n_bits: int, rng: np.random.Generator) -> int:
+        bits = rng.integers(0, 2, n_bits)
+        x = qpsk.shape(qpsk.map_bits(bits), sps, taps)
+        x = channel.awgn(x, noise_variance(ebn0_to_esn0_db(ebn0_db, qpsk.BITS_PER_SYMBOL)), rng)
+        y = qpsk.matched_filter(x, taps)[(len(taps) - 1) // 2 :: sps][: n_bits // 2]
+        return int(np.count_nonzero(qpsk.demap(y) != bits))
+
+    return link
+
+
+def qpsk_modem_link(modem: Modem | None = None, max_frequency: float = 0.05) -> Link:
+    """The complete modem. Each block is one frame with its own random offsets.
+
+    Delay is uniform over one symbol, phase over a full turn, and frequency within +-max_frequency
+    cycles per symbol. Payload bits that never came out count as errors. The energy spent on the
+    lead-in and preamble is not charged to Eb.
+    """
+    modem = modem or Modem()
+
+    def link(ebn0_db: float, n_bits: int, rng: np.random.Generator) -> int:
+        bits = rng.integers(0, 2, n_bits)
+        x = channel.delay(modem.transmit(bits), rng.uniform(0, modem.sps))
+        x = channel.frequency_offset(x, rng.uniform(-max_frequency, max_frequency), modem.sps)
+        x = channel.phase_offset(x, rng.uniform(-np.pi, np.pi))
+        x = channel.awgn(x, noise_variance(ebn0_to_esn0_db(ebn0_db, qpsk.BITS_PER_SYMBOL)), rng)
+        got = modem.receive(x, n_bits).bits
+        return int(np.count_nonzero(got != bits[: len(got)])) + n_bits - len(got)
 
     return link

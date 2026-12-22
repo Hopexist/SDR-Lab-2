@@ -8,6 +8,8 @@ most likely symbol error costs one bit, not two.
 import numpy as np
 from numpy.typing import NDArray
 
+from sdrsim.filters import fir_filter
+
 BITS_PER_SYMBOL = 2
 
 
@@ -28,3 +30,22 @@ def demap(symbols: NDArray) -> NDArray[np.int64]:
     bits[0::2] = symbols.real < 0
     bits[1::2] = symbols.imag < 0
     return bits
+
+
+def shape(symbols: NDArray, sps: int, taps: NDArray) -> NDArray[np.complex128]:
+    """Turn symbols into a waveform: one unit-energy pulse per symbol, sps samples apart.
+
+    The pulse of symbol n peaks at sample (len(taps) - 1)/2 + n sps. The tails are kept, so the
+    output has (len(symbols) - 1) sps + len(taps) samples.
+    """
+    impulses = np.zeros((len(symbols) - 1) * sps + 1, complex)
+    impulses[::sps] = symbols
+    return np.convolve(impulses, taps)
+
+
+def matched_filter(x: NDArray, taps: NDArray) -> NDArray[np.complex128]:
+    """Filter with the transmit pulse, which gives the best SNR at the symbol instants.
+
+    A symmetric pulse is its own matched filter. The output is aligned with the input.
+    """
+    return fir_filter(x, taps)

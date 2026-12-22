@@ -1,6 +1,7 @@
 """Closed-form performance, used as the reference for every simulated curve."""
 
 from math import erfc, sqrt
+from statistics import NormalDist
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -21,6 +22,14 @@ def _erfc(x: NDArray) -> NDArray[np.float64]:
 def ber_qpsk_awgn(ebn0_db: ArrayLike) -> NDArray[np.float64]:
     """Gray QPSK in white noise with perfect synchronization: Pb = Q(sqrt(2 Eb/N0))."""
     return q_function(np.sqrt(2 * from_db(ebn0_db)))
+
+
+def ebn0_db_qpsk(ber: float) -> float:
+    """Eb/N0 in dB at which ideal QPSK reaches a given BER: the inverse of `ber_qpsk_awgn`.
+
+    The implementation loss of a receiver is its actual Eb/N0 minus this, at the BER it measured.
+    """
+    return float(to_db(NormalDist().inv_cdf(1 - ber) ** 2 / 2))
 
 
 def ber_qpsk_phase_error(ebn0_db: ArrayLike, radians: float) -> NDArray[np.float64]:

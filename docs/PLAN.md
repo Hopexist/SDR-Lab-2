@@ -7,7 +7,7 @@ short report.
 - [x] Phase 1: channel core, and the first BER curve
 - [x] Phase 2: AM
 - [x] Phase 3: FM
-- [ ] Phase 4: QPSK waveform and synchronization
+- [x] Phase 4: QPSK waveform and synchronization
 - [ ] Phase 5: remaining impairments and the BER study
 - [ ] Phase 6: README, CI and cross-check with sdr-web
 
@@ -145,6 +145,31 @@ Done when:
 - With ideal sync, the RRC link still matches the Phase 1 theory curve.
 - Each loop locks onto injected frequency, phase and timing offsets.
 - Implementation loss of the full receiver (dB from theory at BER 1e-3) is measured and reported. Target: under 0.5 dB.
+
+Result: all met. Random delay, phase and frequency (within ±5% of the symbol rate) in every frame of 10,000 symbols,
+seed 1, at least about 100 frames and 1000 errors per point:
+
+| Eb/N0 | Theory | Ideal sync | Full receiver | Loss (95% interval) |
+|---|---|---|---|---|
+| 8 dB | 1.91e-4 | 1.88e-4 | 2.42e-4 | 0.16 dB (0.11 to 0.20) |
+| 7 dB | 7.73e-4 | 7.85e-4 | 8.86e-4 | 0.11 dB (0.07 to 0.15) |
+| 4 dB | 1.25e-2 | 1.26e-2 | 1.40e-2 | 0.17 dB (0.15 to 0.19) |
+| 1 dB | 5.63e-2 | 5.67e-2 | 7.18e-2 | 0.71 dB |
+| 0 dB | 7.87e-2 | 7.88e-2 | 1.68e-1 | 3.35 dB |
+
+![Receiver stages](img/qpsk_stages.png)
+![Loops locking](img/qpsk_loops.png)
+![Eye diagram](img/qpsk_eye.png)
+![Synchronization loss](img/qpsk_sync_loss.png)
+
+- **Where the loss comes from:** jitter in the two loops. Narrowing both from Bn T = 0.01 to 0.003 cuts it to about
+  0.05 dB, at the price of slower locking (tested with a lead-in four times longer).
+- **Below about 2 dB the carrier loop slips** a quarter turn mid-frame, and every later bit pair is rotated. At 0 dB this
+  hit 52 of 200 frames; frequency and frame sync were right in all of them. No intervals are given there, because slip
+  errors come in bursts. Pilots or differential coding would fix it.
+- **Acquisition:** no failures in 8000 short frames at 4 and 7 dB.
+- **Not charged to Eb:** the energy of the 1024-symbol lead-in and the 64-symbol preamble.
+- **Speed:** about 0.06 s per 10,000-symbol frame in plain Python, so numba is not needed.
 
 ## Phase 5: remaining impairments and the BER study
 
