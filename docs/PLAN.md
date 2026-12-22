@@ -4,7 +4,7 @@ Conventions, layout and working rules are in [CLAUDE.md](../CLAUDE.md). Each pha
 short report.
 
 - [x] Phase 0: foundations
-- [ ] Phase 1: channel core, and the first BER curve
+- [x] Phase 1: channel core, and the first BER curve
 - [ ] Phase 2: AM
 - [ ] Phase 3: FM
 - [ ] Phase 4: QPSK waveform and synchronization
@@ -42,6 +42,17 @@ Done when:
 - Measured SNR is within 0.1 dB of the requested value.
 - The AWGN and phase-error curves agree with theory from 0 to 10 dB.
 - The first figure exists: simulated and theoretical QPSK BER.
+
+Result: all met. One pooled chi-squared test per curve, 10 million bits per point, 0 to 10 dB, passes at 0°, 10° and 20°
+of phase error. Another test confirms that this check would catch a 0.25 dB noise error.
+
+![QPSK bit error rate](img/ber_qpsk.png)
+
+In the figure (seed 1), the 20° point at 9 dB is 3.6 standard deviations above theory: 965 errors, 860 expected. It is
+chance, not a bug: 1500 other seeds at that point gave 1,292,435 errors for 1,290,740 expected, with the spread between
+seeds that theory predicts. The seed was kept.
+
+`Channel([...])`, which chains impairments, waits until Phase 5 needs it.
 
 ## Phase 2: AM
 
