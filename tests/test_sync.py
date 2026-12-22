@@ -65,10 +65,7 @@ def test_timing_loop_tracks_a_clock_error():
     symbols = random_symbols(20_000)
     ppm = 100
     y = qpsk.matched_filter(qpsk.shape(symbols, SPS, TAPS), TAPS)
-    n = np.arange(int(len(y) / (1 + ppm * 1e-6)) - 1) * (1 + ppm * 1e-6)
-    drifting = np.interp(n, np.arange(len(y)), y.real) + 1j * np.interp(
-        n, np.arange(len(y)), y.imag
-    )
+    drifting = channel.clock_offset(y, ppm)
     _, positions = sync.recover_timing(drifting, SPS, BETA, bandwidth=0.01)
     rate = np.polyfit(np.arange(15_000), positions[3000:18_000], 1)[0]
     assert (SPS / rate - 1) * 1e6 == pytest.approx(ppm, abs=5)

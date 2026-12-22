@@ -8,7 +8,7 @@ short report.
 - [x] Phase 2: AM
 - [x] Phase 3: FM
 - [x] Phase 4: QPSK waveform and synchronization
-- [ ] Phase 5: remaining impairments and the BER study
+- [x] Phase 5: remaining impairments and the BER study
 - [ ] Phase 6: README, CI and cross-check with sdr-web
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
@@ -52,7 +52,7 @@ In the figure (seed 1), the 20° point at 9 dB is 3.6 standard deviations above 
 chance, not a bug: 1500 other seeds at that point gave 1,292,435 errors for 1,290,740 expected, with the spread between
 seeds that theory predicts. The seed was kept.
 
-`Channel([...])`, which chains impairments, waits until Phase 5 needs it.
+`Channel([...])`, which chains impairments, was left to Phase 5.
 
 ## Phase 2: AM
 
@@ -187,6 +187,43 @@ Errors inside one fade are correlated, so Wilson intervals are only valid with a
 fading, count fades, not bits.
 
 Figures: AWGN against Rayleigh; phase-error family; ideal against real sync; BER against ADC bits.
+
+Result: every impairment is checked on its own against a formula, and all of them together through the full receiver.
+`examples/channel_study.py` (seed 1) makes these figures; the other two came with Phases 1 and 4.
+
+![Fading](img/fading.png)
+![Multipath](img/multipath.png)
+![Phase noise](img/phase_noise.png)
+![ADC bits](img/adc_bits.png)
+
+- **Fading:** Rayleigh at 30 dB gives 2.53e-4 (1010 errors; theory 2.50e-4), worse than no fading at 8 dB. Rician theory
+  is an exact integral, equal to Rayleigh at K = 0 and to AWGN for large K. The last Rician points rest on 3 to 30
+  errors each.
+- **Multipath:** an exact average over the interfering symbols. Echoes of 0.6 and 0.5 outweigh the direct path, and more
+  power makes it worse: 1.54e-1 at 6 dB, 1.78e-1 at 12 dB, heading for 1/4.
+- **Phase noise:** linear loop theory finds the best bandwidth. Outside the useful range the loop slips by quarter turns
+  and theory does not apply. Undoing the slips brings the BER at Bn T = 0.1 from 8.9e-2 to 1.9e-3 (theory 1.4e-3).
+  Intervals are not meaningful for points with slips.
+- **ADC (8 dB, ideal sync):** 4 bits cost 0.22 dB, 5 bits 0.04 dB. Treating rounding as noise works from 3 bits up; at
+  1 and 2 bits it is too pessimistic.
+- **SQNR:** `6.02 N + 1.76 dB − backoff` is off by up to 0.6 dB when a sine spans few steps. With the exact Bessel
+  correction it holds to 0.05 dB.
+
+Loss of the full receiver at 7 dB (4 million bits each, at least 3600 errors):
+
+| Impairment | Loss | 95% interval |
+|---|---|---|
+| None | 0.13 dB | 0.11 to 0.16 |
+| Clock 50 ppm | 0.15 dB | 0.13 to 0.18 |
+| ADC, 6 bits | 0.14 dB | 0.11 to 0.16 |
+| IQ imbalance, 0.5 dB and 3° | 0.18 dB | 0.16 to 0.21 |
+| Phase noise, linewidth 1e-5 of the symbol rate | 0.19 dB | 0.17 to 0.22 |
+| DC offset, 0.02 (4% of the signal's rms) | 0.21 dB | 0.19 to 0.24 |
+| ADC, 4 bits | 0.31 dB | 0.28 to 0.33 |
+| All of the above, with 6 bits | 0.31 dB | 0.28 to 0.33 |
+
+Not covered: the full receiver in fading or multipath, which needs channel estimation and an equalizer, and slow
+fading, where fades must be counted instead of bits.
 
 ## Phase 6: README, CI and cross-check with sdr-web
 

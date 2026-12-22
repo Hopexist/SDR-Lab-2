@@ -58,3 +58,40 @@ def test_fm_click_model_keeps_the_input_shape():
 def test_required_ebn0_inverts_the_ber_formula():
     for db in (0.0, 6.79, 10.0):
         assert theory.ebn0_db_qpsk(float(theory.ber_qpsk_awgn(db))) == pytest.approx(db)
+
+
+def test_rayleigh_closed_form():
+    # At high Eb/N0 the BER tends to 1/(4 Eb/N0).
+    assert theory.ber_qpsk_rayleigh(40.0) == pytest.approx(1 / 4e4, rel=1e-3)
+    assert theory.ber_qpsk_rayleigh(10.0) == pytest.approx(2.327e-2, rel=1e-3)
+
+
+def test_rician_joins_rayleigh_to_awgn():
+    db = np.arange(0.0, 21.0, 5)
+    np.testing.assert_allclose(theory.ber_qpsk_rician(db, 0.0), theory.ber_qpsk_rayleigh(db))
+    np.testing.assert_allclose(
+        theory.ber_qpsk_rician(db[:3], 1e7), theory.ber_qpsk_awgn(db[:3]), rtol=1e-4
+    )
+
+
+def test_isi_theory_limits():
+    db = np.arange(0.0, 11.0)
+    np.testing.assert_allclose(theory.ber_qpsk_multipath(db, [1.0]), theory.ber_qpsk_awgn(db))
+    # One echo of 0.4: half the time it helps and half the time it hurts.
+    a = np.sqrt(2 * 10 ** (db / 10))
+    expected = 0.5 * (norm.sf(1.4 * a) + norm.sf(0.6 * a))
+    np.testing.assert_allclose(theory.ber_qpsk_multipath(db, [1.0, 0.4]), expected)
+    # Echoes that sum to more than the direct path close the eye: 1 pattern in 4 always fails.
+    assert theory.ber_qpsk_multipath(60.0, [1.0, 0.6, 0.5]) == pytest.approx(0.25)
+
+
+def test_phase_jitter_limits():
+    assert theory.ber_qpsk_phase_jitter(7.0, 0.0) == pytest.approx(theory.ber_qpsk_awgn(7.0))
+    phases = np.random.default_rng(0).normal(0, 0.1, 200_000)
+    average = np.mean([theory.ber_qpsk_phase_error(7.0, p) for p in phases[:20_000]])
+    assert theory.ber_qpsk_phase_jitter(7.0, 0.01) == pytest.approx(average, rel=0.03)
+
+
+def test_adc_theory_limits():
+    assert theory.ber_qpsk_adc(7.0, 16, sps=4) == pytest.approx(theory.ber_qpsk_awgn(7.0), rel=1e-4)
+    assert theory.ber_qpsk_adc(7.0, 3, sps=4) > theory.ber_qpsk_adc(7.0, 4, sps=4)

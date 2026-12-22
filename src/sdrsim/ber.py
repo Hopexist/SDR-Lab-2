@@ -8,10 +8,12 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from sdrsim import channel
 from sdrsim.digital import qpsk
 from sdrsim.digital.modem import Modem
+from sdrsim.digital.sync import recover_carrier
 from sdrsim.filters import rrc_taps
 from sdrsim.signal import ebn0_to_esn0_db, noise_variance
 
@@ -104,26 +106,89 @@ def qpsk_symbol_link(phase_error: float = 0.0) -> Link:
     return link
 
 
-def qpsk_waveform_link(sps: int = 4, beta: float = 0.35, span: int = 10) -> Link:
-    """QPSK with RRC pulses and a matched filter, sampled at exactly the right instants."""
+def _qpsk_noise(ebn0_db: float) -> float:
+    return float(noise_variance(ebn0_to_esn0_db(ebn0_db, qpsk.BITS_PER_SYMBOL)))
+
+
+def qpsk_fading_link(k: float = 0.0) -> Link:
+    """QPSK with an independent fade on every symbol and a receiver that knows each gain.
+
+    k is the Rician factor, 0 for Rayleigh. Eb/N0 is the mean over the fading. Independent fades
+    keep the confidence intervals valid; with slow fading, count fades rather than bits.
+    """
+
+    def link(ebn0_db: float, n_bits: int, rng: np.random.Generator) -> int:
+        bits = rng.integers(0, 2, n_bits)
+        symbols = qpsk.map_bits(bits)
+        h = channel.fading_gains(len(symbols), k, rng)
+        y = channel.awgn(h * symbols, _qpsk_noise(ebn0_db), rng)
+        return int(np.count_nonzero(qpsk.demap(y * np.conj(h)) != bits))
+
+    return link
+
+
+def qpsk_multipath_link(taps: ArrayLike) -> Link:
+    """QPSK with symbol-spaced echoes and no equalizer, synchronized to the first path."""
+
+    def link(ebn0_db: float, n_bits: int, rng: np.random.Generator) -> int:
+        bits = rng.integers(0, 2, n_bits)
+        y = channel.multipath(qpsk.map_bits(bits), taps)
+        y = channel.awgn(y, _qpsk_noise(ebn0_db), rng)
+        return int(np.count_nonzero(qpsk.demap(y) != bits))
+
+    return link
+
+
+def qpsk_carrier_loop_link(bandwidth: float, linewidth: float) -> Link:
+    """QPSK at one sample per symbol with oscillator phase noise, tracked by the carrier loop.
+
+    linewidth is in cycles per symbol. The loop starts locked. A cycle slip rotates the rest of
+    its block, and those errors are counted.
+    """
+
+    def link(ebn0_db: float, n_bits: int, rng: np.random.Generator) -> int:
+        bits = rng.integers(0, 2, n_bits)
+        x = channel.phase_noise(qpsk.map_bits(bits), linewidth, 1.0, rng)
+        x = channel.awgn(x, _qpsk_noise(ebn0_db), rng)
+        symbols, _ = recover_carrier(x, bandwidth)
+        return int(np.count_nonzero(qpsk.demap(symbols) != bits))
+
+    return link
+
+
+def qpsk_waveform_link(
+    sps: int = 4, beta: float = 0.35, span: int = 10, after_noise: channel.Stage | None = None
+) -> Link:
+    """QPSK with RRC pulses and a matched filter, sampled at exactly the right instants.
+
+    after_noise models the receiver's front end, for example an ADC.
+    """
     taps = rrc_taps(beta, sps, span)
 
     def link(ebn0_db: float, n_bits: int, rng: np.random.Generator) -> int:
         bits = rng.integers(0, 2, n_bits)
         x = qpsk.shape(qpsk.map_bits(bits), sps, taps)
-        x = channel.awgn(x, noise_variance(ebn0_to_esn0_db(ebn0_db, qpsk.BITS_PER_SYMBOL)), rng)
+        x = channel.awgn(x, _qpsk_noise(ebn0_db), rng)
+        if after_noise:
+            x = after_noise(x, rng)
         y = qpsk.matched_filter(x, taps)[(len(taps) - 1) // 2 :: sps][: n_bits // 2]
         return int(np.count_nonzero(qpsk.demap(y) != bits))
 
     return link
 
 
-def qpsk_modem_link(modem: Modem | None = None, max_frequency: float = 0.05) -> Link:
+def qpsk_modem_link(
+    modem: Modem | None = None,
+    max_frequency: float = 0.05,
+    before_noise: channel.Stage | None = None,
+    after_noise: channel.Stage | None = None,
+) -> Link:
     """The complete modem. Each block is one frame with its own random offsets.
 
     Delay is uniform over one symbol, phase over a full turn, and frequency within +-max_frequency
     cycles per symbol. Payload bits that never came out count as errors. The energy spent on the
-    lead-in and preamble is not charged to Eb.
+    lead-in and preamble is not charged to Eb. before_noise and after_noise add impairments on
+    either side of the noise, at modem.sps samples per symbol.
     """
     modem = modem or Modem()
 
@@ -132,7 +197,11 @@ def qpsk_modem_link(modem: Modem | None = None, max_frequency: float = 0.05) -> 
         x = channel.delay(modem.transmit(bits), rng.uniform(0, modem.sps))
         x = channel.frequency_offset(x, rng.uniform(-max_frequency, max_frequency), modem.sps)
         x = channel.phase_offset(x, rng.uniform(-np.pi, np.pi))
-        x = channel.awgn(x, noise_variance(ebn0_to_esn0_db(ebn0_db, qpsk.BITS_PER_SYMBOL)), rng)
+        if before_noise:
+            x = before_noise(x, rng)
+        x = channel.awgn(x, _qpsk_noise(ebn0_db), rng)
+        if after_noise:
+            x = after_noise(x, rng)
         got = modem.receive(x, n_bits).bits
         return int(np.count_nonzero(got != bits[: len(got)])) + n_bits - len(got)
 

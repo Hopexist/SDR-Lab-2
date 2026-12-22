@@ -38,6 +38,33 @@ def _style(ax: Axes, title: str, xlabel: str, ylabel: str) -> None:
     ax.spines[["left", "bottom"]].set_color(GRID)
 
 
+def _draw_points(
+    ax: Axes, x: Sequence[float], points: Sequence[BerPoint], color: str, marker: str
+) -> None:
+    """Measured BERs with 95% intervals; points without errors as triangles at the upper bound."""
+    seen = [(v, p) for v, p in zip(x, points, strict=True) if p.errors]
+    unseen = [(v, p) for v, p in zip(x, points, strict=True) if not p.errors]
+    if seen:
+        rate = np.array([p.ber for _, p in seen])
+        low, high = np.array([p.interval for _, p in seen]).T
+        ax.errorbar(
+            [v for v, _ in seen], rate, yerr=[rate - low, high - rate], fmt=marker, color=color,
+            ms=4, mec="white", mew=0, ecolor=INK, capsize=0, zorder=3,
+        )  # fmt: skip
+    if unseen:
+        ax.plot(
+            [v for v, _ in unseen], [p.interval[1] for _, p in unseen], "v",
+            mfc="white", mec=color, ms=8, zorder=3,
+        )  # fmt: skip
+
+
+def _upper_bound_key(curves: Sequence["BerCurve | ParameterCurve"]) -> list[Line2D]:
+    if all(p.errors for c in curves for p in c.points):
+        return []
+    style = dict(color=MUTED, marker="v", mfc="white", ls="")
+    return [Line2D([], [], **style, label="Upper bound (0 errors)")]
+
+
 def ber_figure(curves: Sequence[BerCurve], title: str) -> Figure:
     """BER against Eb/N0: theory as lines, simulation as markers with 95% intervals.
 
@@ -61,33 +88,7 @@ def ber_figure(curves: Sequence[BerCurve], title: str) -> Figure:
                     curve.label, (x[-1], y[-1]), (10, 0), textcoords="offset points",
                     va="center", color=INK,
                 )  # fmt: skip
-        seen = [p for p in curve.points if p.errors]
-        if seen:
-            rate = np.array([p.ber for p in seen])
-            low, high = np.array([p.interval for p in seen]).T
-            ax.errorbar(
-                [p.ebn0_db for p in seen],
-                rate,
-                yerr=[rate - low, high - rate],
-                fmt=marker,
-                color=color,
-                ms=4,
-                mec="white",
-                mew=0,
-                ecolor=INK,
-                capsize=3,
-                zorder=3,
-            )
-        unseen = [p for p in curve.points if not p.errors]
-        ax.plot(
-            [p.ebn0_db for p in unseen],
-            [p.interval[1] for p in unseen],
-            "v",
-            mfc="white",
-            mec=color,
-            ms=8,
-            zorder=3,
-        )
+        _draw_points(ax, [p.ebn0_db for p in curve.points], curve.points, color, marker)
 
     key = [Line2D([], [], color=MUTED if name_at_end else SERIES[0], lw=2, label="Theory")]
     if name_at_end:
@@ -99,12 +100,7 @@ def ber_figure(curves: Sequence[BerCurve], title: str) -> Figure:
             Line2D([], [], color=c, marker=m, ls="", ms=4, label=f"{curve.label}, 95% interval")
             for curve, c, m in zip(curves, SERIES, MARKERS, strict=False)
         ]
-    if any(not p.errors for c in curves for p in c.points):
-        key.append(
-            Line2D(
-                [], [], color=MUTED, marker="v", mfc="white", ls="", label="Upper bound (0 errors)"
-            )
-        )
+    key += _upper_bound_key(curves)
     ax.legend(handles=key, loc="lower left", frameon=False, labelcolor=INK)
     _style(ax, title, "Eb/N0 (dB)", "Bit error rate")
     return fig
@@ -199,4 +195,57 @@ def traces_figure(
         ax.title.set_fontsize(11)
     axes[-1].set_xlabel(xlabel)
     fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=13)
+    return fig
+
+
+@dataclass(frozen=True)
+class ParameterCurve:
+    """BER against some setting other than Eb/N0, with theory sampled at theory_x.
+
+    With a single curve, the label names its theory line.
+    """
+
+    label: str
+    x: Sequence[float]
+    points: Sequence[BerPoint]
+    theory_x: np.ndarray
+    theory_y: np.ndarray
+
+
+def ber_parameter_figure(
+    curves: Sequence[ParameterCurve],
+    title: str,
+    xlabel: str,
+    log_x: bool = False,
+    reference: tuple[str, float] | None = None,
+) -> Figure:
+    """BER against a design parameter. reference is a named level, drawn as a dashed line."""
+    if not 1 <= len(curves) <= len(SERIES):
+        raise ValueError(f"can plot 1 to {len(SERIES)} curves, got {len(curves)}")
+    fig = Figure(figsize=(7.5, 5.2), layout="constrained", facecolor="white")
+    ax = fig.add_subplot()
+    ax.set_yscale("log")
+    if log_x:
+        ax.set_xscale("log")
+    key = []
+    for curve, color, marker in zip(curves, SERIES, MARKERS, strict=False):
+        ax.plot(curve.theory_x, curve.theory_y, color=color, lw=2, zorder=2)
+        _draw_points(ax, curve.x, curve.points, color, marker)
+        style = dict(color=color, marker=marker, ms=4, mew=0)
+        key.append(Line2D([], [], lw=2, **style, label=curve.label))
+    if len(curves) == 1:
+        key = [
+            Line2D([], [], color=SERIES[0], lw=2, label=curves[0].label),
+            Line2D([], [], **style, ls="", label="Simulated, 95% interval"),
+        ]
+    key += _upper_bound_key(curves)
+    ax.legend(handles=key, loc="best", frameon=False, labelcolor=INK)
+    if reference:
+        name, level = reference
+        ax.axhline(level, color=MUTED, lw=1.5, ls=(0, (4, 3)), zorder=1)
+        ax.annotate(
+            f"{name}: {level:.2e}", (1, level), (0, -12), xycoords=("axes fraction", "data"),
+            textcoords="offset points", ha="right", color=MUTED,
+        )  # fmt: skip
+    _style(ax, title, xlabel, "Bit error rate")
     return fig
