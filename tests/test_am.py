@@ -129,8 +129,11 @@ def test_noisy_magnitude_matches_the_rice_distribution(gamma_db):
     m = tone(N)
     x = am.modulate_lc(m, mu)
     variance = analog_noise_variance(gamma_db, power(x), FS, W)
-    noisy = channel.awgn(x, variance, np.random.default_rng(4))
-    got = output_snr_db(np.abs(fir_filter(noisy, TAPS))[TRIM:-TRIM], m[TRIM:-TRIM])
+    inner = slice(TRIM, -TRIM)
+    runs = []
+    for seed in range(8):
+        noisy = channel.awgn(x, variance, np.random.default_rng(seed))
+        runs.append(output_snr_db(np.abs(fir_filter(noisy, TAPS))[inner], m[inner]))
 
     theta = 2 * np.pi * (np.arange(4096) + 0.5) / 4096
     carrier = 1 + mu * np.cos(theta)
@@ -138,5 +141,9 @@ def test_noisy_magnitude_matches_the_rice_distribution(gamma_db):
     mean = rice.mean(carrier / sigma, scale=sigma)
     signal = (2 * np.mean(mean * np.cos(theta))) ** 2 / 2
     total = np.mean(carrier**2 + 2 * sigma**2) - np.mean(mean) ** 2
-    # The fitted gain is noisier when the output SNR is far below 0 dB, hence 0.15 and not 0.1.
-    assert got == pytest.approx(10 * np.log10(signal / (total - signal)), abs=0.15)
+    snr = signal / (total - signal)
+    # Relative variance of the fitted signal power (4 / snr n) plus that of the noise power (2 / n),
+    # for n independent noise values. Below 0 dB the first dominates.
+    n = N * 2 * W / FS
+    standard_error = 4.34 * np.sqrt((4 / snr + 2) / n / len(runs))
+    assert np.mean(runs) == pytest.approx(10 * np.log10(snr), abs=4 * standard_error)
