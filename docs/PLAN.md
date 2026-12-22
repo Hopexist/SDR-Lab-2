@@ -1,0 +1,137 @@
+# Plan
+
+Conventions, layout and working rules are in [CLAUDE.md](../CLAUDE.md). Each phase ends with green tests, a commit and a
+short report.
+
+- [ ] Phase 0: foundations
+- [ ] Phase 1: channel core, and the first BER curve
+- [ ] Phase 2: AM
+- [ ] Phase 3: FM
+- [ ] Phase 4: QPSK waveform and synchronization
+- [ ] Phase 5: remaining impairments and the BER study
+- [ ] Phase 6: README, CI and cross-check with sdr-web
+
+The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
+
+## Phase 0: foundations
+
+Build: `uv` project, ruff, pytest with a `slow` marker; `signal.py`, `filters.py`, `spectrum.py`.
+
+Done when:
+- RRC taps have unit energy, including at the two singular points `t = 0` and `t = ±T/(4β)`.
+- RRC convolved with itself, sampled at the symbol rate, has residual ISI below -40 dB (β = 0.35, span 10).
+- Lowpass and Welch agree with scipy.
+- dB conversions are checked against hand-computed values.
+
+## Phase 1: channel core, and the first BER curve
+
+Build: AWGN, phase offset and frequency offset; Gray QPSK map/demap at one sample per symbol; `theory.py`; `ber.py`.
+
+| Case | Theory |
+|---|---|
+| QPSK, AWGN | `Pb = Q(sqrt(2 Eb/N0))` |
+| QPSK, fixed phase error φ | `Pb = ½[Q(A(cos φ − sin φ)) + Q(A(cos φ + sin φ))]`, `A = sqrt(2 Eb/N0)` |
+
+The harness runs blocks until a target error count (default 100) or a bit limit, returns errors, bits and a 95% Wilson
+interval, and gives each point its own child seed so adding a point doesn't change the others.
+
+Done when:
+- Measured SNR is within 0.1 dB of the requested value.
+- The AWGN and phase-error curves agree with theory from 0 to 10 dB.
+- The first figure exists: simulated and theoretical QPSK BER.
+
+## Phase 2: AM
+
+Build: DSB-SC `s = m` and DSB-LC `s = 1 + μm` with `|m| ≤ 1`; coherent and envelope detectors.
+
+| Case | Output SNR |
+|---|---|
+| DSB-SC, coherent | `γ` |
+| DSB-LC, coherent (and envelope at high SNR) | `γ μ²Pm / (1 + μ²Pm)` |
+| Coherent with phase error φ | signal scaled by `cos φ` |
+
+`γ = P/(Nc W)` and `Pm` is the message power (½ for a tone).
+
+Done when:
+- With no noise the message is recovered, away from the filter edges.
+- Output SNR is within 0.5 dB of theory at γ = 30 dB.
+- Figures show the envelope detector falling away from the coherent one at low SNR, and distortion for μ > 1.
+
+## Phase 3: FM
+
+Build: phase-accumulator modulator; receive (IF) filter of Carson bandwidth `2(Δf + W)`; discriminator
+`angle(x[n] conj(x[n−1]))`; optional 75 µs pre-emphasis and de-emphasis.
+
+Theory above threshold: `SNR_out = 3 β² Pm γ`, with `β = Δf/W`.
+
+The IF filter is not optional: without it, noise outside the signal band raises the threshold.
+
+Done when:
+- 99% of the signal power is inside the Carson bandwidth for the tested settings.
+- Output SNR is within 0.5 dB of theory well above threshold.
+- A figure of output SNR against CNR, for several β, shows the threshold near 10 dB CNR.
+
+## Phase 4: QPSK waveform and synchronization
+
+The core of the project. Add one block at a time, each error-free without noise before the next.
+
+1. RRC pulse shaping (β = 0.35, 4 samples per symbol) and matched filter; constellation and eye diagram.
+2. Coarse frequency estimate: FFT peak of `x⁴`, at four times the offset.
+3. Timing recovery: Gardner detector with a cubic interpolator.
+4. Carrier recovery: decision-directed PLL, gains derived from loop bandwidth and damping.
+5. Frame sync on a known preamble, which also resolves the 90° phase ambiguity.
+
+The timing and carrier loops are feedback loops, so they need a Python loop per symbol and will be the slow part.
+Measure first; if sweeps take too long, ask before adding numba.
+
+Done when:
+- With ideal sync, the RRC link still matches the Phase 1 theory curve.
+- Each loop locks onto injected frequency, phase and timing offsets.
+- Implementation loss of the full receiver (dB from theory at BER 1e-3) is measured and reported. Target: under 0.5 dB.
+
+## Phase 5: remaining impairments and the BER study
+
+| Impairment | Model | Check |
+|---|---|---|
+| Rayleigh fading | `h ~ CN(0,1)` | `Pb = ½(1 − sqrt(g/(1+g)))`, `g` = mean Eb/N0, known channel |
+| Rician fading | K-factor | tends to AWGN for large K, equals Rayleigh for K = 0 |
+| Multipath | short FIR | visible ISI; error floor without an equalizer |
+| Timing and clock offset | fractional delay, resampling | timing loop tracks it |
+| Phase noise | random-walk phase | loop-bandwidth trade-off |
+| IQ imbalance, DC offset | gain and phase mismatch, constant | measured image rejection and carrier leak |
+| ADC quantization | clip, then round to N bits | SQNR against `6.02 N + 1.76 dB − backoff` |
+
+Errors inside one fade are correlated, so Wilson intervals are only valid with an independent fade per symbol. For block
+fading, count fades, not bits.
+
+Figures: AWGN against Rayleigh; phase-error family; ideal against real sync; BER against ADC bits.
+
+## Phase 6: README, CI and cross-check with sdr-web
+
+- README: pitch, quick start, figures, a measured-against-theory table, limitations.
+- GitHub Actions: ruff and fast tests on each push.
+- Compare with sdr-web on the same settings. The random generators differ, so compare BER within intervals, not samples;
+  deterministic parts (RRC taps, theory curves) can be compared numerically.
+
+## Checked before planning
+
+A throwaway numpy prototype confirmed the noise conventions and formulas above (seed 1, 4 million bits per BER point):
+
+| Check | Simulated | Theory |
+|---|---|---|
+| QPSK at 7 dB, one sample per symbol | 7.70e-4 | 7.73e-4 |
+| QPSK at 7 dB, RRC and matched filter | 7.70e-4 | 7.73e-4 |
+| QPSK at 7 dB, 15° phase error | 6.30e-3 | 6.32e-3 |
+| QPSK at 10 dB, Rayleigh | 2.32e-2 | 2.33e-2 |
+| DSB-SC, γ = 30 dB | 30.0 dB | 30.0 dB |
+| DSB-LC, μ = 0.8, γ = 30 dB, envelope | 23.6 dB | 23.8 dB |
+| FM, β = 5, γ = 25 dB (14 dB CNR) | 40.8 dB | 40.7 dB |
+| FM, β = 5, γ = 20 dB (9 dB CNR, below threshold) | 33.4 dB | formula gives 35.7 dB |
+| Same, without the IF filter | 20.5 dB | |
+
+One BER point took about 0.2 s without pulse shaping, so AWGN sweeps down to about 1e-5 are practical.
+
+## Out of scope for now
+
+16-QAM and 8-PSK, coding, OFDM, equalizers, fixed-point receivers and a web UI (sdr-web has all of these); real IQ
+recordings, which would be the most interesting extension because sdr-web doesn't have them.
