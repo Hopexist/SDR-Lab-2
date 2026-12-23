@@ -12,7 +12,7 @@ short report.
 - [x] Phase 6: README, CI and cross-check with sdr-web
 - [x] Phase 7: website that runs this package in the browser
 - [x] Phase 8: website redesign
-- [ ] Phase 9: a home page for newcomers, and a warmer theme
+- [x] Phase 9: a home page for newcomers, and a warmer theme
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -55,8 +55,8 @@ In the figure (seed 1), the 20° point at 9 dB is 3.6 standard deviations above 
 chance, not a bug: 1500 other seeds at that point gave 1,292,435 errors for 1,290,740 expected, with the spread between
 seeds that theory predicts. The seed was kept.
 
-At 7 dB with no phase error, the same script counts 464 errors in 600,000 bits (seed 1): 7.73e-4 measured, 7.73e-4 in
-theory.
+At 7 dB with no phase error, the same script counts 464 errors in 600,000 bits (seed 1): 7.73e-4 measured (95%
+interval 7.06e-4 to 8.47e-4), 7.73e-4 in theory.
 
 `Channel([...])`, which chains impairments, was left to Phase 5.
 
@@ -375,6 +375,22 @@ Rules:
 
 Done when every existing test passes, plus tests for the order of the sections, the links of each step, the wave, and
 the distance between colors in both themes.
+
+Measured (distances are OKLab times 100, with color blindness simulated at full severity):
+
+| Pair | Theme | Full vision | Protan | Deutan | Tritan |
+|---|---|---|---|---|---|
+| Apricot and warning amber | dark | 17.7 | 18.7 | 15.7 | 16.0 |
+| Apricot and warning amber | light | 17.6 | 12.5 | 16.4 | 18.2 |
+
+- The first choice of apricot and amber was only 4.2 apart in dark and 9.0 in light, so both colors were changed.
+- Every pair of plot colors is at least 10 apart in every kind of vision. The old violet was 1.4 from the blue for
+  deutan readers, and the old red 4.8 from the orange, so violet became a neutral and the red changed.
+- On a 375 by 812 px screen the whole constellation is on the first screen. Nothing scrolls sideways.
+- Browser and desktop Python still give equal counts: 37 runs, 181,095 errors in 8,412,000 bits.
+
+Not verified: Firefox, Safari, real phones, and screen readers. The figures on the results page keep their white
+background in the dark theme, because they are the committed images.
 
 ## Checked before planning
 
