@@ -88,9 +88,9 @@ export function showLoader(box) {
     if (s.phase === 'loading') {
       bar.value = s.fraction;
       say(s.fraction < 1 ? 'Loading Python (about 9 MB, once)…' : 'Starting Python…');
-      slow = setTimeout(() => say('Still loading. Your connection may be slow; the page works meanwhile.', 'warn'), 15000);
+      slow = setTimeout(() => say('Still loading. The page works meanwhile.', 'warn'), 15000);
     }
-    if (s.phase === 'ready') say(`Python ready: sdrsim ${s.info.sdrsim}, NumPy ${s.info.numpy}`, 'ok');
+    if (s.phase === 'ready') say(`Python ready · NumPy ${s.info.numpy}`, 'ok');
     if (s.phase === 'failed') { say(s.message, 'err'); detail.textContent = s.detail; }
   });
 }

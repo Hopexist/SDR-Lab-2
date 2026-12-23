@@ -25,37 +25,25 @@
   <a href="how.html">How it works</a>
   <a class="sister" href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
 </nav></header>
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" class="mid">
 <section class="hero">
-  <h1>A software-defined radio, simulated in Python</h1>
-  <p class="tagline">AM · FM · QPSK · the Python reference</p>
-  <p class="sub">Send a message through a channel that damages it the way real ones do, and watch the receiver repair it.
-    Everything is written from scratch in NumPy and checked against theory. There is no radio hardware.</p>
-  <div class="btn-row">
-    <button type="button" class="btn primary big" id="run">Run it</button>
-    <a class="btn big" href="lab.html">Open the live lab</a>
+  <div>
+    <h1>A software-defined radio, simulated in Python</h1>
+    <p class="tagline">AM · FM · QPSK · the Python reference</p>
+    <p class="sub">Send a message through a channel that damages it the way real ones do, and watch the receiver repair it.
+      Everything is written from scratch in NumPy and checked against theory. There is no radio hardware.</p>
+    <div class="btn-row">
+      <button type="button" class="btn primary big" id="run">Run it</button>
+      <a class="btn big" href="lab.html">Open the live lab</a>
+    </div>
+    <p class="desc muted">“Run it” loads the real Python package into this page (about 9 MB, once), then sends one frame of bits.</p>
+    <div id="loader" hidden></div>
+    <noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
   </div>
-  <p class="desc muted">“Run it” loads the real Python package into this page (about 9 MB, once), then sends one frame of bits.</p>
-  <noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
-</section>
-
-<section class="card" id="live" hidden aria-label="Live run">
-  <div id="loader"></div>
-  <p id="result" aria-live="polite"></p>
-  <div id="live-result" hidden>
-    <h2>Your run, stage by stage</h2>
-    <p class="desc">Each dot is a received symbol. Red crosses are symbols decoded wrongly.</p>
-    <div class="stages" id="stages"></div>
-  </div>
-</section>
-
-<section class="card">
-  <h2>What the receiver does</h2>
-  <p class="desc">One saved frame with a frequency offset, half a symbol of delay and a phase error. Each stage fixes one of them.</p>
-  <figure>
-    <img src="img/qpsk_stages.png" width="1984" height="688" alt="Four constellation plots. After the matched filter the symbols form a filled disc. Fixing the frequency, then the timing, then the phase turns them into four tight groups.">
-    <figcaption>Left to right: matched filter only, then frequency, timing, and phase fixed. Eb/N0 is 12 dB, seed 1.</figcaption>
-  </figure>
+  <section class="frame scope" aria-label="One frame, stage by stage">
+    <div id="player"></div>
+    <p class="prov" id="result" role="status"></p>
+  </section>
 </section>
 
 <h2>Measured against theory</h2>
@@ -65,9 +53,18 @@
   <div class="stat"><span class="v">46.7 dB</span><span class="k">FM output SNR at β = 5 and 20 dB carrier-to-noise. Theory: 46.5 dB.</span></div>
 </div>
 
+<h2>What the receiver does</h2>
+<section class="frame"><div class="card">
+  <p class="desc">One saved frame with a frequency offset, half a symbol of delay and a phase error. Each stage fixes one of them.</p>
+  <figure>
+    <img src="img/qpsk_stages.png" width="1984" height="688" loading="lazy" alt="Four constellation plots. After the matched filter the symbols form a filled disc. Fixing the frequency, then the timing, then the phase turns them into four tight groups.">
+    <figcaption>Left to right: matched filter only, then frequency, timing, and phase fixed. Eb/N0 is 12 dB, seed 1.</figcaption>
+  </figure>
+</div></section>
+
 <h2>Two versions of one radio</h2>
 <p>This site runs the Python package. <a href="https://hopexist.github.io/sdr-web/">sdr-web</a> is a separate
-  JavaScript version of the same radio. They share this design but no signal processing code, so when their results agree,
+  JavaScript version of the same radio. They share a style but no signal processing code, so when their results agree,
   that is evidence that both are right. <a href="how.html#agreement">How they were compared</a>.</p>
 </main>
 <footer class="site-footer">

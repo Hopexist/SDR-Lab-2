@@ -1,9 +1,11 @@
 /**
  * Interactive Canvas 2D plots, adapted from sdr-web's js/core/plot.js. Drawing only: the data come from Python.
  * createPlot(canvas, { name, xLabel, yLabel, xUnit, yUnit, xLim, yLim, yScale 'linear' | 'log', equalAspect, legend,
- *   grid, height px, hint }) -> { setData(series[]), setOptions(o), resetView(), toPNG(), toCSV(), element }.
+ *   grid, height px, compact (small margins), marker }) -> { setData(series[]), setOptions(o), resetView(), toPNG(), toCSV(), element }.
  * Series: { type: 'line' | 'scatter' | 'errorbar' | 'upper', x, y, yLow, yHigh, label, color, lineWidth, dash, radius,
- *   alpha, cross, info[] }. 'upper' draws an upper bound: a bar with an arrow pointing down.
+ *   alpha, cross, info[], from, late }. 'upper' draws an upper bound: a bar with an arrow pointing down.
+ * animate(ms) draws lines from left to right and moves dots from s.from {x, y} to their place. Series marked `late`
+ * wait until it ends. The option `marker` is an x value to highlight.
  * Changed from sdr-web: the title is an HTML heading, the tools sit under the plot, the wheel zooms only with Ctrl or
  * when the plot has focus (so the page still scrolls), and the keyboard can zoom, pan and reset.
  */
@@ -153,6 +155,9 @@ function downloadURL(url, filename) {
   a.remove();
 }
 
+// Whether the visitor asked for reduced motion.
+export var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
 // ---------- plot ----------
 export function createPlot(canvas, options) {
   var ctx = canvas.getContext('2d');
@@ -227,8 +232,17 @@ export function createPlot(canvas, options) {
     return { x0: x0, x1: x1, y0: y0, y1: y1 };
   }
 
+  var motion = null;        // { start, ms } while animating
+  function progress() {
+    if (!motion) return 1;
+    var t = (performance.now() - motion.start) / motion.ms;
+    if (t >= 1) { motion = null; return 1; }
+    return 1 - Math.pow(1 - Math.max(0, t), 3);
+  }
+
   function draw() {
     raf = 0;
+    var done = progress();
     var dpr = window.devicePixelRatio || 1;
     var rect = canvas.getBoundingClientRect();
     var W = rect.width || opts.width || 600, H = rect.height || opts.height || 300;
@@ -246,7 +260,7 @@ export function createPlot(canvas, options) {
     var logY = opts.yScale === 'log', logX = opts.xScale === 'log';
     var T = logY ? Math.log10 : function (v) { return v; };
     var TX = logX ? Math.log10 : function (v) { return v; };   // x is handled in transformed units (log10 for a log axis)
-    var mL = opts.yLabel ? 72 : 58, mR = 16, mT = 12, mB = opts.xLabel ? 46 : 28;
+    var mL = opts.compact ? 30 : opts.yLabel ? 72 : 58, mR = opts.compact ? 6 : 16, mT = opts.compact ? 6 : 12, mB = opts.xLabel ? 46 : opts.compact ? 20 : 28;
     var pl = mL, pt = mT, pW = W - mL - mR, pH = H - mT - mB;
     if (pW < 20 || pH < 20) return;
 
@@ -300,6 +314,10 @@ export function createPlot(canvas, options) {
       xt.ticks.forEach(function (t) { vline(t, th.grid); });
     }
 
+    if (opts.marker !== undefined && opts.marker !== null) {
+      ctx.fillStyle = th.band; ctx.fillRect(sx(opts.marker) - 9, pt, 18, pH);
+    }
+
     ctx.strokeStyle = th.axis;
     ctx.strokeRect(pl + 0.5, pt + 0.5, pW - 1, pH - 1);
 
@@ -328,11 +346,14 @@ export function createPlot(canvas, options) {
     vis.forEach(function (s) {
       var color = colorOf(s), idx = drawIndices(s, dx0, dx1);
       drawn.push({ s: s, idx: idx });
+      if (s.late && done < 1) return;
       ctx.strokeStyle = color; ctx.fillStyle = color;
       if (s.type === 'line' || !s.type) {
         ctx.lineWidth = s.lineWidth || 1.5; ctx.lineJoin = 'round';
         if (s.dash) ctx.setLineDash(s.dash);
         if (s.alpha) ctx.globalAlpha = s.alpha;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(pl, pt, pW * done, pH); ctx.clip();
         ctx.beginPath();
         var pen = false;
         for (var k = 0; k < idx.length; k++) {
@@ -342,6 +363,7 @@ export function createPlot(canvas, options) {
           pen = true;
         }
         ctx.stroke();
+        ctx.restore();
         ctx.setLineDash([]);
         ctx.globalAlpha = 1;
         return;
@@ -367,6 +389,7 @@ export function createPlot(canvas, options) {
       idx.forEach(function (i) {
         var xv = getX(s, i), yv = s.y[i];
         if (!isFinite(xv) || !ok(yv)) return;
+        if (done < 1 && s.from && i < s.from.x.length) { xv = s.from.x[i] + (xv - s.from.x[i]) * done; yv = s.from.y[i] + (yv - s.from.y[i]) * done; }
         var px = sx(xv), py = sy(yv);
         if (s.cross) { ctx.moveTo(px - r, py - r); ctx.lineTo(px + r, py + r); ctx.moveTo(px - r, py + r); ctx.lineTo(px + r, py - r); }
         else if (s.type === 'upper') {
@@ -406,6 +429,7 @@ export function createPlot(canvas, options) {
     }
     if (hoverPos) drawHover(hoverPos.x, hoverPos.y);
     describe(vis, dx0, dx1, y0, y1);
+    if (done < 1) schedule();
   }
 
   // Screen-reader summary of what the canvas currently shows.
@@ -633,7 +657,8 @@ export function createPlot(canvas, options) {
     setView: function (v) { view = v ? Object.assign({}, v) : null; schedule(); return api; },
     isZoomed: function () { return view !== null; },
     draw: draw,
-    toPNG: function () { draw(); return canvas.toDataURL('image/png'); },
+    animate: function (ms) { motion = still() ? null : { start: performance.now(), ms: ms }; schedule(); return api; },
+    toPNG: function () { motion = null; draw(); return canvas.toDataURL('image/png'); },
     downloadPNG: function (filename) { downloadURL(api.toPNG(), filename || slug() + '.png'); },
     // Visible series, points inside the current x-range.
     toCSV: function () {

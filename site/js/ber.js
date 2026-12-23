@@ -2,6 +2,7 @@
 import { copyLink, fold, group, readHash, seed, select, slider, writeHash } from './controls.js';
 import { Stopped, call, restart, showLoader, start } from './engine.js';
 import { createPlot } from './plot.js';
+import { createScale } from './scale.js';
 import { $, count, el, sci, sentence, shortcut } from './shell.js';
 
 const CASES = {
@@ -83,6 +84,7 @@ function draw(saved) {
     for (const c of cells) tr.append(el('td', 'num', c));
     return tr;
   }));
+  strip();
   $('case').textContent = CASES[shown.case].name + (CASES[shown.case].value ? `, ${CASES[shown.case].value.label.split(' (')[0].toLowerCase()} ${shown.value}${CASES[shown.case].value.unit || ''}` : '');
   $('note').textContent = NOTES[shown.case] || '';
   $('note').hidden = !NOTES[shown.case];
@@ -96,6 +98,27 @@ function verdict(how) {
   if (valid.length) text += ` Theory is inside ${inside} of ${valid.length} intervals.`;
   if (valid.length && !['modem', 'adc'].includes(shown.case)) text += ' About 1 in 20 should miss by chance.';
   $('verdict').textContent = text;
+}
+
+// ---------- the strip on top: totals, and the newest point on a scale ----------
+const setScale = createScale($('scale'));
+function strip() {
+  const total = (k) => points.reduce((a, p) => a + p[k], 0), p = points[points.length - 1];
+  const items = [['Errors counted', count(total('errors')), `in ${count(total('bits'))} bits`], ['Points', String(points.length), `of ${plan}`]];
+  if (p) items.push([`BER at ${p.ebn0_db} dB`, p.errors ? sci(p.ber) : `below ${sci(p.interval[1], 1)}`]);
+  $('readings').replaceChildren(...items.map(([name, value, rest]) => {
+    const div = el('div'), dd = el('dd', '', value);
+    if (rest) dd.append(el('small', '', ' ' + rest));
+    div.append(el('dt', '', name), dd);
+    return div;
+  }));
+  $('scale').hidden = !p;
+  if (!p) return;
+  setScale({
+    log: true, measured: p.ber, interval: p.interval, theory: p.theory,
+    measuredText: p.interval ? `Measured at ${p.ebn0_db} dB, 95% interval ${p.errors ? sci(p.interval[0], 1) : '0'} to ${sci(p.interval[1], 1)}` : `Measured at ${p.ebn0_db} dB, no valid interval`,
+    theoryText: `${CASES[shown.case].theory} ${sci(p.theory)}`
+  });
 }
 
 // ---------- running ----------
@@ -122,9 +145,12 @@ async function run() {
   try {
     $('verdict').textContent = 'Waiting for Python…';
     theory = await call('ber_theory', s);
+    draw();
+    plot.animate(700);
     for (const db of dbs) {
       if (stopping) break;
       $('verdict').textContent = `Measuring ${db} dB, point ${points.length + 1} of ${plan}…`;
+      plot.setOptions({ marker: db });
       points.push(await call('ber_point', { ...s, ebn0_db: db }));
       $('bar').value = points.length;
       draw();
@@ -138,6 +164,7 @@ async function run() {
     }
   }
   running = stopping = false;
+  plot.setOptions({ marker: null });
   buttons();
   verdict(how);
   changed();
@@ -169,6 +196,7 @@ for (const c of fixed) c.set(initial[c.key]);
 showValue(linked ? initial.value : undefined);
 shown = example.settings; theory = example.theory; points = example.points; plan = points.length;
 draw(true);
+plot.animate(700);
 verdict('Saved example:');
 if (linked) changed();
 if (!navigator.connection?.saveData) start();

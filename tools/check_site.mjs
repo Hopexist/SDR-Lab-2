@@ -16,7 +16,7 @@ import { gzipSync } from 'node:zlib';
 
 const ROOT = new URL('..', import.meta.url).pathname, SITE = join(ROOT, '_site');
 const CHROME = process.env.CHROME || 'google-chrome', PYTHON = (process.env.PYTHON || 'uv run python').split(' ');
-const PAGES = ['index.html', 'lab.html', 'ber.html', 'results.html', 'how.html'];
+const PAGES = ['index.html', 'lab.html', 'lab.html#mode=fm', 'ber.html', 'results.html', 'how.html'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (!existsSync(join(SITE, 'build.json'))) { console.error('Build the site first: uv run python tools/build_site.py'); process.exit(1); }
 
@@ -70,7 +70,7 @@ socket.onmessage = ({ data }) => {
 const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => { const id = ++nextId; waiting.set(id, { resolve, reject }); socket.send(JSON.stringify({ id, method, params, sessionId })); });
 
 // A new page in its own profile, so nothing is cached or stored from another check.
-async function open(url, { width = 1280, height = 800, theme = 'dark', context } = {}) {
+async function open(url, { width = 1280, height = 800, theme = 'dark', motion = 'no-preference', before, context } = {}) {
   const browserContextId = context || (await send('Target.createBrowserContext')).browserContextId;
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -84,7 +84,7 @@ async function open(url, { width = 1280, height = 800, theme = 'dark', context }
   const s = (method, params) => send(method, params, sessionId);
   await Promise.all(['Runtime', 'Log', 'Page', 'Network'].map((d) => s(`${d}.enable`)));
   await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-  await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
+  await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: motion }] });
   await s('Emulation.setFocusEmulationEnabled', { enabled: true });
   const run = async (expression) => {
     const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -107,6 +107,7 @@ async function open(url, { width = 1280, height = 800, theme = 'dark', context }
     },
     close: () => send('Target.disposeBrowserContext', { browserContextId })
   };
+  if (before) await s('Page.addScriptToEvaluateOnNewDocument', { source: before });
   await s('Page.navigate', { url });
   await page.until(`location.href !== 'about:blank' && document.readyState !== 'loading'`);
   return page;
@@ -134,6 +135,8 @@ const checks = {
         assert(!unnamed.length, `${page}: no accessible name: ${unnamed}`);
         const levels = await p.run(`[...document.querySelectorAll('h1,h2,h3,h4')].filter((e) => e.getClientRects().length).map((e) => +e.tagName[1])`);
         assert(levels[0] === 1 && levels.every((l, i) => !i || l <= levels[i - 1] + 1), `${page}: heading levels jump: ${levels}`);
+        const covered = await p.run(COVERED);
+        assert(!covered.length, `${page}: buttons cover text: ${covered}`);
         const contrast = await p.run(CONTRAST);
         assert(!contrast.length, `${page}: low contrast: ${contrast}`);
         assert(!p.problems.length, `${page}: ${p.problems}`);
@@ -252,12 +255,69 @@ const checks = {
     return `Stop took ${took} ms and kept ${kept} points`;
   },
 
+  async 'home: the saved frame steps through the receiver, or shows the result at once with reduced motion'(base) {
+    const pressed = `[...document.querySelectorAll('#player .seg button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true')`;
+    // Record every change from the start. A timer could miss a stage, because Chrome slows timers in background tabs.
+    const before = `window.seen = []; new MutationObserver(() => { const i = ${pressed}; if (i >= 0 && i !== seen.at(-1)) seen.push(i); })
+      .observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });`;
+    const p = await open(base, { before });
+    await p.until(`${pressed} === 3`, 10);
+    const seen = await p.run('seen.join()');
+    assert(seen === '0,1,2,3', `the stages shown were ${seen}`);
+    assert(await p.run(`document.getElementById('result').textContent.startsWith('Saved example, not a live run: 15 errors in 4,000 bits')`), 'the saved frame is not labelled');
+    await p.run(`document.querySelector('#player .seg button').focus()`);
+    await p.press('Enter');
+    assert(await p.run(pressed) === 0, 'a stage button does not work with the keyboard');
+    assert(!p.problems.length, String(p.problems));
+    await p.close();
+    const q = await open(base, { before, motion: 'reduce' });
+    await q.until(`${pressed} === 3`, 10);
+    await sleep(1500);
+    assert(await q.run('seen.join()') === '3', 'it moves despite reduced motion');
+    await q.close();
+  },
+
+  async 'the scale shows the measurement, the interval and theory at the right places'(base) {
+    // Marks are read back from the drawing and turned into numbers with the axis labels.
+    const read = `(() => {
+      const s = document.querySelector('#scale svg'), n = (e, a) => +e.getAttribute(a), sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+      const labels = [...s.querySelectorAll('text')].map((t) => [n(t, 'x'), t.textContent.startsWith('10') && /[⁰-⁹⁻¹²³]/.test(t.textContent) ? -[...t.textContent.slice(2).replace('⁻', '')].reduce((a, c) => a * 10 + sup.indexOf(c), 0) : +t.textContent]);
+      const [a, b] = [labels[0], labels.at(-1)], at = (x) => a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
+      const bar = s.querySelector('line[stroke-width="6"]'), dot = s.querySelector('circle'), tip = s.querySelector('path');
+      return { bar: bar && [at(n(bar, 'x1')), at(n(bar, 'x2'))], dot: dot && at(n(dot, 'cx')), theory: tip && at(parseFloat(tip.getAttribute('d').slice(1)) + 6), text: document.querySelector('.scale-key').textContent };
+    })()`;
+    const near = (x, value, what) => assert(Math.abs(x - value) < 0.02 * Math.max(1, Math.abs(value)), `${what} is at ${x}, not ${value}`);
+    const example = async (name) => (await (await fetch(`${base}examples/${name}.json`)).json()).result;
+    const p = await open(base + 'lab.html');
+    await p.until(`document.querySelector('#scale svg')`);
+    let m = await p.run(read), r = await example('qpsk');
+    near(m.dot, Math.log10(r.ber), 'the BER'); near(m.theory, Math.log10(r.theory), 'theory');
+    r.interval.forEach((v, i) => near(m.bar[i], Math.log10(v), 'an interval end'));
+    await p.run(`document.getElementById('tab-fm').click()`);
+    await p.until(`document.querySelector('.scale-key').textContent.includes('dB')`);
+    m = await p.run(read); r = await example('fm');
+    near(m.dot, r.snr_db, 'the SNR'); near(m.theory, r.theory_db, 'the SNR theory');
+    assert(!m.bar, 'an interval is drawn for an SNR');
+    await p.close();
+    // No errors: only a bound. A slipped frame: no interval.
+    const q = await open(base + 'lab.html#mode=qpsk&ebn0_db=14&seed=1');
+    await q.until(`document.querySelector('.scale-key').textContent.includes('interval 0 to')`);
+    m = await q.run(read);
+    assert(m.dot === null && m.bar, 'zero errors are drawn as a measured rate');
+    await q.close();
+    const w = await open(base + 'lab.html#mode=qpsk&ebn0_db=0&seed=3&linewidth=0.0005');
+    await w.until(`document.querySelector('.scale-key').textContent.includes('no valid interval')`);
+    assert(!(await w.run(read)).bar, 'an interval is drawn after a slip');
+    assert(!w.problems.length, String(w.problems));
+    await w.close();
+  },
+
   async 'home: Python loads only when asked'(base) {
     const p = await open(base, { width: 375 });
     await sleep(1000);
     assert(!p.requests.some((u) => /pyodide|worker/.test(u)), 'Home loads Python by itself');
     await p.run(`document.getElementById('run').click()`);
-    await p.until(`/errors in 4,000 bits at 6 dB, seed 1/.test(document.getElementById('result').textContent)`);
+    await p.until(`/^15 errors in 4,000 bits at 6 dB, seed 1/.test(document.getElementById('result').textContent)`);
     assert(await p.run(`document.documentElement.scrollWidth`) <= 375, 'too wide after a run');
     assert(!p.problems.length, String(p.problems));
     await p.close();
@@ -292,6 +352,15 @@ const checks = {
     return `text after ${(paint / 1000).toFixed(1)} s, saved example after ${(example / 1000).toFixed(1)} s, Python after ${(ready / 1000).toFixed(0)} s`;
   }
 };
+
+// Plot buttons that lie over a description. Found by eye once, so it is checked now.
+const COVERED = `[...document.querySelectorAll('.card')].filter((c) => {
+  const d = c.querySelector('.desc'), b = c.querySelector('.sdr-plot-tb');
+  if (!d || !b || !b.getClientRects().length || !d.getClientRects().length) return false;
+  const range = document.createRange(); range.selectNodeContents(d);
+  const t = b.getBoundingClientRect();
+  return [...range.getClientRects()].some((r) => r.right > t.left && r.left < t.right && r.bottom > t.top + 1 && r.top < t.bottom - 1);
+}).map((c) => c.querySelector('h2').textContent)`;
 
 // Visible text below WCAG AA (4.5, or 3 for large text), against the nearest solid background.
 const CONTRAST = `(() => {

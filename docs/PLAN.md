@@ -11,6 +11,7 @@ short report.
 - [x] Phase 5: remaining impairments and the BER study
 - [x] Phase 6: README, CI and cross-check with sdr-web
 - [x] Phase 7: website that runs this package in the browser
+- [x] Phase 8: website redesign
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -310,6 +311,43 @@ NumPy 2.5.5.
 - **Pyodide falls back to a public CDN** when a file is missing. `site/js/worker.js` turns that off.
 
 Not checked: Firefox, Safari, real phones and screen readers, or the speed of GitHub Pages itself.
+
+## Phase 8: website redesign
+
+Same pages and same Python, with a clearer layout. The site still looks related to sdr-web (header, title font, colors),
+but no longer matches it page for page.
+
+Ideas taken from public references, as patterns only: thin lines instead of boxes and one accent color (Linear and
+Tinybird on Refero Styles), key numbers in a strip with a compact settings panel (Coinbase and Airtable on Mobbin),
+instrument scales (car dashboards on Cosmos), and lines that draw in (Revolut on 60fps). Awwwards could not be read.
+
+Build:
+1. A scale that shows a measurement, its 95% interval and theory together. BER on a log scale, output SNR in dB.
+2. One framed layout for every page. In the lab, results start near the top and Run stays in view.
+3. BER page: the same strip for the latest point, and a marker on the point being measured.
+4. Home: one constellation that steps through the receiver, first with a saved frame, then with your own run.
+5. Motion: dots move from stage to stage and lines draw in. Off when the visitor asks for reduced motion.
+
+Rules:
+- Numbers never count up, because that would show values nobody measured.
+- Moving dots are drawn between two measured positions of the same symbol, and stop on the measured ones.
+- No new dependencies and no change to `src/`.
+
+Done when every Phase 7 browser test still passes, plus tests for the scale, the stage player and reduced motion.
+
+Measured (headless Chrome):
+- Same settings and seed in the browser and in desktop Python: 37 runs, 181,095 errors in 8,412,000 bits (seeds as in
+  `tools/check_site.mjs`), every count equal.
+- The marks on the scale were read back from the drawing and match the measurement, the interval and theory within 2%
+  (of the value in dB, or of the BER exponent). Zero errors show only the bound, and a slipped frame shows no interval.
+- Contrast is at least WCAG AA in both themes, nothing scrolls sideways at 375 px, and the lab works by keyboard.
+- On a 1.6 Mbit/s connection the text appears in about 1 s, the saved example in 2.4 to 2.9 s and Python in 53 to
+  54 s (four runs). At 50 Mbit/s Python is ready in 4.7 s (one run).
+
+Fixed on the way: the dots of the first two stages were 4 symbols away from the last two, so the same dot was not the
+same symbol. `site/py/bridge.py` had added a filter delay that `matched_filter` already removes. Counts were not affected.
+
+Not verified: Firefox, Safari, real phones, and screen readers.
 
 ## Checked before planning
 

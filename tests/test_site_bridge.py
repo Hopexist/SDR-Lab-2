@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -102,3 +103,17 @@ def test_full_receiver_has_no_interval_where_it_slips():
     s = {"case": "modem", "value": 0, "seed": 1, "target_errors": 1, "max_bits": 20_000}
     assert call("ber_point", {**s, "ebn0_db": 2.0})["interval"] is None
     assert call("ber_point", {**s, "ebn0_db": 5.0})["interval"] is not None
+
+
+@pytest.mark.parametrize("delay", [None, 0.3, 0.7])
+def test_the_same_dot_is_the_same_symbol_in_every_stage(delay):
+    # The website moves each dot from one stage to the next, so the stages must line up.
+    r = call(
+        "run_lab", {"mode": "qpsk", "seed": 1, "ebn0_db": 14, "frequency": 0.02, "delay": delay}
+    )
+    stages = [np.array(s["x"]) + 1j * np.array(s["y"]) for s in r["stages"]]
+    for a, b in pairwise(stages):
+        # A stage may rotate symbols slowly, so compare blocks of 10.
+        n = min(len(a), len(b)) // 10 * 10
+        products = (a[:n] * np.conj(b[:n])).reshape(-1, 10)
+        assert np.sum(np.abs(products.sum(axis=1))) > 0.7 * np.sum(np.abs(products))
