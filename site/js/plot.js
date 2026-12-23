@@ -202,7 +202,11 @@ export function createPlot(canvas, options) {
 
   function keyOf(s, i) { return s.label || '#' + i; }
   function visibleSeries() { return series.filter(function (s, i) { return !hidden.has(keyOf(s, i)); }); }
-  function colorOf(s) { return s.color || PALETTE[series.indexOf(s) % PALETTE.length]; }
+  // A color can name a token of the page, such as '--theory', so that it follows the theme.
+  function colorOf(s) {
+    var c = s.color || PALETTE[series.indexOf(s) % PALETTE.length];
+    return c.slice(0, 2) === '--' ? getComputedStyle(document.documentElement).getPropertyValue(c).trim() : c;
+  }
 
   function homeView(vis) {
     var logY = opts.yScale === 'log';

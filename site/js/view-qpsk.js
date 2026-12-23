@@ -2,7 +2,7 @@
 import { createPlot, still } from './plot.js';
 import { el } from './shell.js';
 
-const DOTS = '#2f9fc4', WRONG = '#d63a3a';
+const DOTS = '--dot', WRONG = '--wrong';
 const VIEW = { equalAspect: true, xLim: [-1.7, 1.7], yLim: [-1.7, 1.7], legend: false, compact: true };
 
 // One stage of a frame. With `from`, the dots start at their place in that earlier stage.
@@ -28,10 +28,10 @@ export function stagePlots(box) {
 }
 
 const STEPS = [
-  ['Filter', 'The matched filter gathers each symbol’s energy, but the frequency is off, so the dots smear into a disc.'],
-  ['Frequency', 'The receiver measures the frequency offset and removes it. The dots stop spinning, but are taken at the wrong moment.'],
-  ['Timing', 'The timing loop finds the best moment to sample each symbol. Four groups appear, still turned.'],
-  ['Phase', 'The carrier loop removes the turn. Red crosses are symbols that noise pushed into the wrong corner.']
+  ['Filter', 'The first filter keeps the signal and drops most of the noise. The dots still smear together.'],
+  ['Frequency', 'The receiver finds and removes its frequency error, so the dots stop circling.'],
+  ['Timing', 'It finds the best moment to read each symbol. Four groups appear, but turned.'],
+  ['Phase', 'The receiver turns the groups upright. Red crosses are symbols that noise pushed into the wrong corner.']
 ];
 
 // One large constellation with a button for each stage. play() steps through them once.

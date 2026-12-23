@@ -16,7 +16,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Main">
-  <a class="brand" href="index.html">sdrsim</a><span class="pytag">Python reference</span><span class="break"></span>
+  <a class="brand" href="index.html">sdrsim</a><span class="pytag">Python version</span><span class="break"></span>
   <a href="index.html">Home</a>
   <a href="lab.html">Live lab</a>
   <a href="ber.html">BER</a>
@@ -30,20 +30,20 @@
 
 <div class="frame">
 <section class="card">
-  <h2>QPSK transmitter</h2>
+  <h2 id="transmitter">QPSK transmitter</h2>
   <ol class="chain">
-  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/modem.py">Bits</a></li>
+  <li id="bits"><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/modem.py">Bits</a></li>
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/qpsk.py">Two bits per symbol</a></li>
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/filters.py">Pulse shaping</a></li>
 </ol>
-  <h2>Channel</h2>
+  <h2 id="channel">Channel</h2>
   <ol class="chain">
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Echoes</a></li>
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Clock, delay, frequency, phase</a></li>
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Noise</a></li>
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Receiver faults: IQ, DC, ADC</a></li>
 </ol>
-  <h2>QPSK receiver</h2>
+  <h2 id="receiver">QPSK receiver</h2>
   <ol class="chain">
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">Level and frequency</a></li>
   <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/qpsk.py">Matched filter</a></li>
@@ -73,7 +73,7 @@
       <tr><td>Timing loop</td><td>Finds the best moment to sample each symbol, and keeps following it.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">sync.py</a></td></tr>
       <tr><td>Carrier loop</td><td>Removes the remaining rotation, one symbol at a time.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">sync.py</a></td></tr>
       <tr><td>Frame sync</td><td>Finds a known pattern that marks the start of the message, and fixes the remaining quarter-turn doubt.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">sync.py</a></td></tr>
-      <tr><td>Error counting</td><td>Repeats the link until enough errors are counted, and gives a 95% interval.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/ber.py">ber.py</a></td></tr>
+      <tr id="counting"><td>Error counting</td><td>Repeats the link until enough errors are counted, and gives a 95% interval.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/ber.py">ber.py</a></td></tr>
       <tr><td>Theory</td><td>The formulas that every curve is compared with.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/theory.py">theory.py</a></td></tr>
     </tbody>
   </table>

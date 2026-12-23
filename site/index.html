@@ -17,7 +17,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Main">
-  <a class="brand" href="index.html">sdrsim</a><span class="pytag">Python reference</span><span class="break"></span>
+  <a class="brand" href="index.html">sdrsim</a><span class="pytag">Python version</span><span class="break"></span>
   <a href="index.html" aria-current="page">Home</a>
   <a href="lab.html">Live lab</a>
   <a href="ber.html">BER</a>
@@ -25,47 +25,92 @@
   <a href="how.html">How it works</a>
   <a class="sister" href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
 </nav></header>
-<main id="main" tabindex="-1" class="mid">
+<main id="main" tabindex="-1" class="mid home">
 <section class="hero">
-  <div>
-    <h1>A software-defined radio, simulated in Python</h1>
-    <p class="tagline">AM · FM · QPSK · the Python reference</p>
-    <p class="sub">Send a message through a channel that damages it the way real ones do, and watch the receiver repair it.
-      Everything is written from scratch in NumPy and checked against theory. There is no radio hardware.</p>
+  <div class="intro">
+    <h1>A radio made of Python code</h1>
+    <p class="sub">Send a message through a noisy, simulated radio link and watch the receiver put it back together, right in your browser.</p>
     <div class="btn-row">
       <button type="button" class="btn primary big" id="run">Run it</button>
-      <a class="btn big" href="lab.html">Open the live lab</a>
+      <a class="btn big quiet" href="#what">New to this? Start here</a>
     </div>
-    <p class="desc muted">“Run it” loads the real Python package into this page (about 9 MB, once), then sends one frame of bits.</p>
+    <p class="desc muted">Loads Python into this page once (9.5 MB).</p>
     <div id="loader" hidden></div>
     <noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
+    <svg class="wave" viewBox="0 0 560 64" aria-hidden="true" focusable="false"><path d="M0 32.0 L2 34.3 L4 36.5 L6 38.6 L8 40.7 L10 42.5 L12 44.1 L14 45.5 L16 46.6 L18 47.4 L20 47.8 L22 48.0 L24 47.8 L26 47.3 L28 46.5 L30 45.5 L32 44.1 L34 42.5 L36 40.6 L38 38.6 L40 36.5 L42 34.3 L44 32.0 L46 29.7 L48 27.5 L50 25.3 L52 23.3 L54 21.5 L56 19.9 L58 18.5 L60 17.4 L62 16.6 L64 16.2 L66 16.0 L68 16.2 L70 16.7 L72 17.5 L74 18.6 L76 19.9 L78 21.5 L80 23.4 L82 25.4 L84 27.5 L86 29.8 L88 32.0 L90 34.3 L92 36.5 L94 38.7 L96 40.7 L98 42.5 L100 44.1 L102 45.5 L104 46.6 L106 47.4 L108 47.8 L110 48.0 L112 47.8 L114 47.3 L116 46.5 L118 45.4 L120 44.1 L122 42.4 L124 40.6 L126 38.6 L128 36.5 L130 34.2 L132 31.9 L134 29.7 L136 27.4 L138 25.3 L140 23.3 L142 21.5 L144 19.9 L146 18.5 L148 17.4 L150 16.6 L152 16.2 L154 16.0 L156 16.2 L158 16.7 L160 17.5 L162 18.6 L164 20.0 L166 21.6 L168 23.4 L170 25.4 L172 27.7 L174 30.4 L176 31.5 L178 33.2 L180 36.3 L182 36.8 L184 40.0 L186 45.8 L188 42.8 L190 41.3 L192 42.3 L194 44.0 L196 50.9 L198 46.4 L200 45.3 L202 42.1 L204 53.1 L206 44.3 L208 39.7 L210 35.6 L212 33.4 L214 33.0 L216 39.5 L218 28.0 L220 23.5 L222 29.4 L224 22.6 L226 35.1 L228 15.6 L230 22.0 L232 25.6 L234 16.5 L236 28.1 L238 16.1 L240 10.3 L242 14.0 L244 5.4 L246 14.8 L248 11.5 L250 28.0 L252 28.0 L254 21.6 L256 11.9 L258 19.3 L260 21.1 L262 22.5 L264 25.3 L266 43.9 L268 27.4 L270 27.2 L272 51.8 L274 44.3 L276 56.9 L278 43.0 L280 57.0 L282 51.4 L284 55.4 L286 54.3 L288 47.7 L290 36.8 L292 39.1 L294 54.9 L296 54.2 L298 53.1 L300 36.4 L302 42.4 L304 43.8 L306 37.6 L308 39.5 L310 30.3 L312 31.0 L314 29.6 L316 17.8 L318 31.1 L320 30.1 L322 9.0 L324 27.7 L326 26.5 L328 19.7 L330 6.6 L332 24.2 L334 9.3 L336 26.5 L338 21.8 L340 12.0 L342 15.7 L344 25.8 L346 26.6 L348 31.6 L350 36.5 L352 28.0 L354 27.4 L356 42.4 L358 32.5 L360 45.4 L362 38.2 L364 47.6 L366 48.4 L368 50.2 L370 47.8 L372 50.8 L374 45.9 L376 48.9 L378 46.4 L380 48.2 L382 46.4 L384 43.9 L386 42.4 L388 40.1 L390 38.5 L392 36.3 L394 34.1 L396 31.8 L398 29.5 L400 27.3 L402 25.2 L404 23.2 L406 21.4 L408 19.8 L410 18.4 L412 17.4 L414 16.6 L416 16.1 L418 16.0 L420 16.2 L422 16.7 L424 17.5 L426 18.6 L428 20.0 L430 21.7 L432 23.5 L434 25.5 L436 27.7 L438 29.9 L440 32.2 L442 34.5 L444 36.7 L446 38.8 L448 40.8 L450 42.6 L452 44.2 L454 45.6 L456 46.6 L458 47.4 L460 47.9 L462 48.0 L464 47.8 L466 47.3 L468 46.5 L470 45.3 L472 43.9 L474 42.3 L476 40.5 L478 38.4 L480 36.3 L482 34.1 L484 31.8 L486 29.5 L488 27.3 L490 25.1 L492 23.2 L494 21.4 L496 19.8 L498 18.4 L500 17.4 L502 16.6 L504 16.1 L506 16.0 L508 16.2 L510 16.7 L512 17.5 L514 18.7 L516 20.1 L518 21.7 L520 23.6 L522 25.6 L524 27.7 L526 30.0 L528 32.2 L530 34.5 L532 36.7 L534 38.9 L536 40.9 L538 42.7 L540 44.3 L542 45.6 L544 46.7 L546 47.4 L548 47.9 L550 48.0 L552 47.8 L554 47.3 L556 46.4 L558 45.3 L560 43.9"/></svg>
   </div>
-  <section class="frame scope" aria-label="One frame, stage by stage">
+  <section class="frame scope" aria-label="One message, stage by stage">
     <div id="player"></div>
     <p class="prov" id="result" role="status"></p>
+    <p class="gloss"><b>dB</b> compares signal with noise. Higher is cleaner. The <b>95% interval</b> is the range of true rates that fits this count.</p>
   </section>
 </section>
 
-<h2>Measured against theory</h2>
-<div class="stats">
-  <div class="stat"><span class="v">7.73e-4</span><span class="k">QPSK bit error rate at 7 dB: 464 errors, seed 1. Theory: 7.73e-4.</span></div>
-  <div class="stat"><span class="v">0.11 dB</span><span class="k">Cost of real synchronization at 7 dB. 95% interval: 0.07 to 0.15 dB, seed 1.</span></div>
-  <div class="stat"><span class="v">46.7 dB</span><span class="k">FM output SNR at β = 5 and 20 dB carrier-to-noise. Theory: 46.5 dB.</span></div>
-</div>
+<section class="sec narrow" id="what">
+  <h2>What is a software-defined radio?</h2>
+  <p>Most radios are built from circuits that each do one fixed job. In a software-defined radio, a program does that work instead, so one small USB receiver can play FM music, track aircraft or read weather satellites just by changing the software. This project goes one step further and simulates everything, including the noise, so there is no hardware at all.</p>
+</section>
 
-<h2>What the receiver does</h2>
-<section class="frame"><div class="card">
-  <p class="desc">One saved frame with a frequency offset, half a symbol of delay and a phase error. Each stage fixes one of them.</p>
-  <figure>
-    <img src="img/qpsk_stages.png" width="1984" height="688" loading="lazy" alt="Four constellation plots. After the matched filter the symbols form a filled disc. Fixing the frequency, then the timing, then the phase turns them into four tight groups.">
-    <figcaption>Left to right: matched filter only, then frequency, timing, and phase fixed. Eb/N0 is 12 dB, seed 1.</figcaption>
-  </figure>
-</div></section>
+<section class="sec">
+  <h2>Follow a message</h2>
+  <ol class="path">
+    <li><a href="how.html#bits">Bits</a><span>The message starts as a row of 0s and 1s.</span></li>
+    <li><a href="how.html#transmitter">Transmitter</a><span>Turns every two bits into one of four signal shapes, called symbols. This is QPSK.</span></li>
+    <li class="hot"><a href="how.html#channel">Channel</a><span>Adds noise, echoes and drift, as the air and real parts do.</span></li>
+    <li><a href="how.html#receiver">Receiver</a><span>Works out what went wrong and undoes it, step by step.</span></li>
+    <li><a href="how.html#counting">Bits</a><span>Compared with the originals to count the mistakes.</span></li>
+  </ol>
+</section>
 
-<h2>Two versions of one radio</h2>
-<p>This site runs the Python package. <a href="https://hopexist.github.io/sdr-web/">sdr-web</a> is a separate
-  JavaScript version of the same radio. They share a style but no signal processing code, so when their results agree,
-  that is evidence that both are right. <a href="how.html#agreement">How they were compared</a>.</p>
+<section class="sec">
+  <h2>What you’re looking at</h2>
+  <p class="wide-p">Engineers call this picture a constellation. Each dot is one symbol, so it carries two bits, and the corner it lands in says which two. Noise pushes every dot a little, which turns four points into four clouds, and a dot pushed into the wrong corner becomes an error.</p>
+  <div class="frame"><div class="card"><div class="stages" id="stages"></div>
+  <ol class="fixes"><li>The first filter keeps the signal and drops most of the noise. The dots still smear together.</li><li>The receiver finds its frequency error, so the dots stop circling.</li><li>It finds the right moment to read each symbol. Four groups appear, but turned.</li><li>It turns them upright. Red crosses are symbols read wrongly.</li></ol></div></div>
+</section>
+
+<section class="sec">
+  <h2>Measured against theory</h2>
+  <p class="wide-p">Textbooks predict how well a radio can do. These results show how close this one gets.</p>
+  <div class="stats">
+    <div class="stat"><h3>About 8 bits in 10,000 arrive wrong, as theory predicts</h3>
+      <p class="v">7.73e-4 <span>measured</span></p>
+      <p>This is the <b>bit error rate (BER)</b>, the share of bits received wrongly. It was measured at an <b>Eb/N0</b> of 7 dB, which is the energy spent on each bit compared with the noise.</p>
+      <small>“About 8 in 10,000” is approximate: the count was 464 errors in 600,000 bits (7.73e-4), seed 1. 95% interval: 7.06e-4 to 8.47e-4. Theory: 7.73e-4.</small>
+    </div>
+    <div class="stat"><h3>Finding the signal by itself costs almost nothing</h3>
+      <p class="v">0.11 dB <span>measured</span></p>
+      <p>The receiver isn’t told the frequency, timing or phase. Working them out costs as much as sending with about 3% less power.</p>
+      <small>“About 3%” is approximate: 0.11 dB is 2.5%. Measured at 7 dB, seed 1. 95% interval: 0.07 to 0.15 dB.</small>
+    </div>
+    <div class="stat"><h3>FM turns a noisy signal into clean sound</h3>
+      <p class="v">46.7 dB <span>measured</span></p>
+      <p>This is the <b>signal-to-noise ratio (SNR)</b> of the recovered sound. Every 10 dB means ten times less noise power, so 46.7 dB is very clean.</p>
+      <small>β = 5 (how far the frequency swings), 20 dB carrier-to-noise, seed 1. Theory: 46.5 dB.</small>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>What you can explore</h2>
+  <div class="cards">
+    <a href="lab.html"><h3>Live lab</h3>
+      <p>Damage an AM, FM or QPSK signal yourself and learn what each fault looks like.</p></a>
+    <a href="ber.html"><h3>BER</h3>
+      <p>Measure error rates and learn why more signal power means fewer mistakes.</p></a>
+    <a href="results.html"><h3>Results</h3>
+      <p>See every figure explained, from fading to the point where FM suddenly fails.</p></a>
+    <a href="how.html"><h3>How it works</h3>
+      <p>Follow the signal through each stage, with links to the Python code.</p></a>
+  </div>
+</section>
+
+<section class="sec narrow">
+  <h2>How it was built</h2>
+  <p>The filters, modulators and receiver are written from scratch in NumPy, Python’s number library. Tests compare the results with textbook formulas and with <a href="https://hopexist.github.io/sdr-web/">sdr-web</a>, a separate JavaScript version of the same radio that shares no signal processing code. <a href="how.html#agreement">How they were compared</a>.</p>
+  <!-- TODO before merging: one sentence from the author about their own role in this project. -->
+  <p><a class="btn big" href="https://github.com/Hopexist/Software-defined-radio-in-simulation">View the code on GitHub</a></p>
+</section>
 </main>
 <footer class="site-footer">
   <span class="ver">sdrsim</span>

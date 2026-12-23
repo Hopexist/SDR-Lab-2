@@ -312,6 +312,50 @@ const checks = {
     await w.close();
   },
 
+  async 'home: the sections are in order, each step has its own link, and the wave draws once or not at all'(base) {
+    const p = await open(base);
+    const titles = await p.run(`[...document.querySelectorAll('main h2')].map((h) => h.textContent).join('|')`);
+    assert(titles === 'What is a software-defined radio?|Follow a message|What you’re looking at|Measured against theory|What you can explore|How it was built', `the sections are ${titles}`);
+    const links = await p.run(`[...document.querySelectorAll('.path a')].map((a) => a.getAttribute('href'))`);
+    assert(links.length === 5 && new Set(links).size === 5 && links.every((l) => l.startsWith('how.html#')), `the steps link to ${links}`);
+    // The words a newcomer needs are explained on the page itself, before Python loads.
+    const text = await p.run(`document.querySelector('main').innerText`);
+    for (const words of ['dB compares signal with noise', 'bit error rate (BER), the share of bits', 'Eb/N0 of 7 dB, which is the energy', 'signal-to-noise ratio (SNR)']) assert(text.includes(words), `not explained: ${words}`);
+    assert(!/your sentence|placeholder|todo/i.test(text), 'a placeholder is visible');
+    const long = await p.run(`[...document.querySelectorAll('main p')].filter((e) => (e.textContent.match(/[.!?]( |$)/g) || []).length > 3 && e.id !== 'result').map((e) => e.textContent.slice(0, 60))`);
+    assert(!long.length, `paragraphs over 3 sentences: ${long}`);
+    const wave = `document.querySelector('.wave path').getAnimations().map((a) => a.effect.getTiming().iterations).join()`;
+    assert(await p.run(wave) === '1', 'the wave does not draw exactly once');
+    await p.close();
+    const q = await open(base, { motion: 'reduce' });
+    assert(await q.run(wave) === '', 'the wave moves despite reduced motion');
+    await q.close();
+    const r = await open(base, { width: 375, height: 812 });
+    await r.until(`document.querySelector('#player canvas')`);
+    const bottom = await r.run(`document.querySelector('#player canvas').getBoundingClientRect().bottom`);
+    assert(bottom <= 812, `on a phone the picture ends at ${bottom} px, below the first screen`);
+    await r.close();
+    const s = await open(base, { width: 360 });
+    const rows = await s.run(`new Set([...document.querySelectorAll('nav a:not(.brand)')].filter((a) => a.getClientRects().length).map((a) => a.offsetTop)).size`);
+    assert(rows === 1, `on a phone the menu takes ${rows} rows`);
+    await s.close();
+  },
+
+  async 'plots use the colors of the theme, also right after it changes'(base) {
+    const p = await open(base + 'ber.html');
+    // How many pixels of the BER plot have exactly the color of the token.
+    const pixels = (token) => `(() => { const c = document.getElementById('plot'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const h = getComputedStyle(document.documentElement).getPropertyValue('${token}').trim(), rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] === rgb[0] && d[i + 1] === rgb[1] && d[i + 2] === rgb[2]; return n; })()`;
+    for (const theme of ['dark', 'light']) {
+      if (theme === 'light') await p.press('t');
+      assert(await p.run(`document.documentElement.dataset.theme || 'dark'`) === theme, `the theme is not ${theme}`);
+      for (const token of ['--theory', '--measured', '--plot-bg']) await p.until(`${pixels(token)} > 50`, 10).catch(() => { throw new Error(`${theme}: ${token} is not in the plot`); });
+    }
+    assert(!p.problems.length, String(p.problems));
+    await p.close();
+  },
+
   async 'home: Python loads only when asked'(base) {
     const p = await open(base, { width: 375 });
     await sleep(1000);
