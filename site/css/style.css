@@ -347,7 +347,11 @@ nav .sister { margin-left: auto; }
   nav a.sister:not(.brand) { display: none; }        /* the footer has the same link */
   nav a:not(.brand) { padding: 0 var(--s2); font-size: var(--fs-xs); }
 }
-@media (max-width: 420px) { nav a:not(.brand) { padding: 0 6px; letter-spacing: 0; } }     /* one row, with room to spare */
+@media (max-width: 420px) {       /* one row at 360 px, also with a wide system font */
+  nav { gap: 0; }
+  nav .brand { margin-right: var(--s2); }
+  nav a:not(.brand) { padding: 0 6px; letter-spacing: 0; }
+}
 .lead { margin: 0 0 var(--s4); color: var(--muted); }
 
 /* controls */
