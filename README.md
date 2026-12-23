@@ -80,7 +80,9 @@ Signals are complex baseband samples. AM and FM use the same channel with their 
 All with seed 1. BER rows give the number of errors counted.
 
 - **BER** is the share of bits received wrongly: 7.73e-4 is about 8 in 10,000.
-- **dB** compares signal with noise, so higher is cleaner. For QPSK it is Eb/N0, the energy per bit against the noise.
+- **dB** is a ratio on a log scale: 10 dB is ten times, 20 dB a hundred times.
+  - For SNR and Eb/N0 (the energy per bit against the noise), higher is cleaner.
+  - For a loss or cost, like the 0.11 dB that synchronization costs, lower is better.
 
 | Case | Simulated | Theory |
 |---|---|---|
