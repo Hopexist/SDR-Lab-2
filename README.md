@@ -7,11 +7,16 @@ AM, FM and QPSK radios in Python, a channel that damages the signal the way real
 curves checked against theory. The filters, modulators and synchronization loops are written from scratch in NumPy.
 There is no radio hardware.
 
-**Live site:** <https://hopexist.github.io/Software-defined-radio-in-simulation/> runs this package in your browser.
+In a software-defined radio, a program does the work that circuits do in an ordinary one. This project simulates the
+whole link: it turns bits into a signal, adds noise and other faults, and recovers the bits.
+
+**Live site:** <https://hopexist.github.io/Software-defined-radio-in-simulation/> runs this package in your browser. New
+to radio? The home page explains the ideas in plain words.
 
 ![QPSK receiver, stage by stage](docs/img/qpsk_stages.png)
 
-*One QPSK frame with a frequency offset, half a symbol of delay and a phase error, as each receiver stage fixes it.*
+*One QPSK frame with a frequency offset, half a symbol of delay and a phase error, as each receiver stage fixes it.
+Each dot is one symbol, which carries two bits.*
 
 ## Quick start
 
@@ -74,6 +79,9 @@ Signals are complex baseband samples. AM and FM use the same channel with their 
 
 All with seed 1. BER rows give the number of errors counted.
 
+- **BER** is the share of bits received wrongly: 7.73e-4 is about 8 in 10,000.
+- **dB** compares signal with noise, so higher is cleaner. For QPSK it is Eb/N0, the energy per bit against the noise.
+
 | Case | Simulated | Theory |
 |---|---|---|
 | QPSK, 7 dB | 7.73e-4 (464 errors) | 7.73e-4 |
@@ -121,12 +129,16 @@ All with seed 1. BER rows give the number of errors counted.
 
 `site/` is a static site that loads this package into the browser with [Pyodide](https://pyodide.org/):
 
+- **[Home](https://hopexist.github.io/Software-defined-radio-in-simulation/):** what an SDR is, and one message followed
+  through the receiver.
 - **[Live lab](https://hopexist.github.io/Software-defined-radio-in-simulation/lab.html):** damage an AM, FM or QPSK
   signal and see what the receiver gets back.
 - **[BER](https://hopexist.github.io/Software-defined-radio-in-simulation/ber.html):** measure error rates against
   theory, with 95% intervals.
 - **[Results](https://hopexist.github.io/Software-defined-radio-in-simulation/results.html):** every figure in this
   repository, explained.
+- **[How it works](https://hopexist.github.io/Software-defined-radio-in-simulation/how.html):** each stage in plain words,
+  with links to its code.
 
 JavaScript only draws; every measurement comes from `sdrsim`. With the same seed and settings, error counts match desktop
 Python exactly. There are no trackers, and nothing you enter is sent anywhere. It has been tested in Chrome only.
