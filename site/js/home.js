@@ -1,9 +1,10 @@
 // Home: a saved frame plays at once. "Run it" loads Python only when pressed, then sends a new frame.
 import { call, showLoader } from './engine.js';
 import { $, count, sci, sentence } from './shell.js';
-import { stagePlayer } from './view-qpsk.js';
+import { stagePlayer, stagePlots } from './view-qpsk.js';
 
 const player = stagePlayer($('player'));
+const four = stagePlots($('stages'));           // always the saved frame, which the captions describe
 let seed = 1, settings = null, asked = false;
 
 function report(r, saved) {
@@ -37,6 +38,7 @@ $('run').addEventListener('click', async () => {
 try {
   const saved = await example();
   settings = saved.settings;
+  four(saved.result);
   if (!asked) { player.set(saved.result); report(saved.result, true); }
 } catch (e) {
   if (!asked) $('result').textContent = sentence(e.message);
