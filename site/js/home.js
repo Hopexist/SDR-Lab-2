@@ -1,13 +1,13 @@
 // Home: "Run it" loads Python only when pressed, then sends one frame through the real receiver.
 import { call, showLoader } from './engine.js';
-import { $, count, sci } from './shell.js';
+import { $, count, sci, sentence } from './shell.js';
 import { stagePlots } from './view-qpsk.js';
 
 let draw = null, seed = 1;
 $('run').addEventListener('click', async () => {
   const button = $('run');
   button.disabled = true;
-  if (!draw) {
+  if ($('live').hidden) {
     $('live').hidden = false;
     showLoader($('loader'));
   }
@@ -21,7 +21,7 @@ $('run').addEventListener('click', async () => {
     seed += 1;
     button.textContent = 'Run it again with a new seed';
   } catch (e) {
-    $('result').textContent = `The run failed. ${e.message}`;
+    $('result').textContent = `The run failed. ${sentence(e.message)}`;
   }
   button.disabled = false;
 });

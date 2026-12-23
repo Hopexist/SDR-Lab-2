@@ -17,6 +17,8 @@ const store = {
 export const count = (n) => n.toLocaleString('en-US');
 export const sci = (v, digits = 2) => (v === 0 ? '0' : v.toExponential(digits));
 
+export const sentence = (s) => (/[.!?]$/.test(s) ? s : s + '.');
+
 // ---------- theme ----------
 function isDark() {
   const t = document.documentElement.getAttribute('data-theme');

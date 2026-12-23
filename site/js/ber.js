@@ -1,8 +1,8 @@
 // The BER page: one Eb/N0 at a time through sdrsim's Monte Carlo harness, against theory.
-import { copyLink, group, readHash, seed, select, slider, writeHash } from './controls.js';
+import { copyLink, fold, group, readHash, seed, select, slider, writeHash } from './controls.js';
 import { Stopped, call, restart, showLoader, start } from './engine.js';
 import { createPlot } from './plot.js';
-import { $, count, el, sci, shortcut } from './shell.js';
+import { $, count, el, sci, sentence, shortcut } from './shell.js';
 
 const CASES = {
   awgn: { name: 'Noise only', theory: 'Theory' },
@@ -36,7 +36,8 @@ const limit = select({ key: 'max_bits', label: 'Bit limit per point', options: [
 const seeds = seed(changed);
 const fixed = [kase, from, to, step, target, limit, seeds];
 const valueBox = el('div');
-$('controls').append(group('Link', [kase.el, valueBox]), group('Eb/N0 range', [from.el, to.el, step.el]), group('Accuracy', [target.el, limit.el, seeds.el]));
+$('link-controls').append(group('Link', [kase.el, valueBox]));
+$('more-controls').append(group('Eb/N0 range', [from.el, to.el, step.el]), group('Accuracy', [target.el, limit.el, seeds.el]));
 
 function showValue(v) {
   const spec = CASES[kase.get()].value;
@@ -51,7 +52,7 @@ function read() {
 }
 function changed() {
   writeHash(read());
-  $('stale').hidden = running || !points.length || JSON.stringify(read()) === JSON.stringify(shown);
+  $('stale').hidden = running || !points.length || Object.entries(read()).every(([k, v]) => shown[k] === v);
 }
 
 // ---------- drawing ----------
@@ -132,7 +133,7 @@ async function run() {
   } catch (e) {
     how = 'Stopped.';
     if (!(e instanceof Stopped)) {
-      $('problem').textContent = `The simulation failed. ${e.message} Finished points are kept.`;
+      $('problem').textContent = `The simulation failed. ${sentence(e.message)} Finished points are kept.`;
       $('problem').hidden = false;
     }
   }
@@ -159,6 +160,7 @@ shortcut('r', 'Run', run);
 shortcut('s', 'Stop', stop);
 showLoader($('loader'));
 buttons();
+fold($('more'));
 
 const example = await (await fetch('examples/ber.json')).json();
 const wanted = readHash(), linked = Object.hasOwn(CASES, wanted.case);

@@ -359,9 +359,9 @@ nav .sister { margin-left: auto; }
 .ctl-row input[type="range"] { min-height: 28px; }
 .ctl .help { font-size: var(--fs-xs); color: var(--muted); margin: var(--s1) 0 0; }
 .panel summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: var(--fs-sm); border-top: 1px solid var(--line); margin-top: var(--s3); }
-.panel #channel > summary::before { content: "▸"; margin-right: var(--s2); color: var(--muted); }
-.panel #channel[open] > summary::before { content: "▾"; }
-@media (min-width: 861px) { .panel #channel > summary { display: none; } }
+.panel .fold > summary::before { content: "▸"; margin-right: var(--s2); color: var(--muted); }
+.panel .fold[open] > summary::before { content: "▾"; }
+@media (min-width: 861px) { .panel .fold > summary { display: none; } }
 @media (max-width: 860px) { .panel details .ctl-group > legend { display: none; } }
 
 /* loading */

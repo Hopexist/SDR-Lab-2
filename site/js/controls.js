@@ -86,6 +86,13 @@ export function section(title, sliders, changed) {
   };
 }
 
+// On narrow screens some settings start folded, so the results are close. Wide screens always show them.
+export function fold(details) {
+  const wide = matchMedia('(min-width: 861px)');
+  details.open = wide.matches;
+  wide.addEventListener('change', () => { if (wide.matches) details.open = true; });
+}
+
 // ---------- settings in the address, so a setup can be shared ----------
 export function readHash() {
   const out = {};

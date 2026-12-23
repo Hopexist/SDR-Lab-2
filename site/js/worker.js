@@ -8,8 +8,11 @@ const post = (type, data) => self.postMessage({ type, ...data });
 const realFetch = self.fetch.bind(self);
 let sizes = {}, total = 0, loaded = 0;
 self.fetch = async (input, init) => {
-  const response = await realFetch(input, init);
-  const name = String(input.url || input).split('/').pop();
+  const url = new URL(input.url || input, base), name = url.pathname.split('/').pop();
+  if (url.origin !== base.origin) throw new Error(`refused to load ${url.href} from another site`);
+  let response;
+  // This also throws if a file doesn't match the checksum in Pyodide's lock file.
+  try { response = await realFetch(input, init); } catch (e) { throw new Error(`could not download ${name}: ${e.message}`); }
   if (!response.ok) throw new Error(`could not download ${name} (HTTP ${response.status})`);
   if (!sizes[name] || !response.body) return response;
   const counter = new TransformStream({
@@ -29,7 +32,8 @@ async function load() {
   const wheel = realOrThrow(fetch(new URL(`py/${build.wheel}`, base)));
   const bridge = realOrThrow(fetch(new URL('py/bridge.py', base)));
   const { loadPyodide } = await import(`${runtime}pyodide.mjs`);
-  const python = await loadPyodide({ indexURL: runtime });
+  // Without packageBaseUrl, Pyodide would look on a public CDN for any file it can't find here.
+  const python = await loadPyodide({ indexURL: runtime, packageBaseUrl: runtime });
   // loadPackage reports a failed download on the console only, so check by importing below.
   await python.loadPackage('numpy', { messageCallback() {}, errorCallback(m) { packageError = m; } });
   if (packageError) throw new Error(packageError);

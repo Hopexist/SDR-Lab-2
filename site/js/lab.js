@@ -1,8 +1,8 @@
 // The live lab: controls on the left, one run of the real sdrsim package drawn on the right.
-import { copyLink, group, readHash, section, seed, select, slider, writeHash } from './controls.js';
+import { copyLink, fold, group, readHash, section, seed, select, slider, writeHash } from './controls.js';
 import { Stopped, call, onState, showLoader, start } from './engine.js';
 import { createPlot } from './plot.js';
-import { $, count, el, sci, shortcut } from './shell.js';
+import { $, count, el, sci, sentence, shortcut } from './shell.js';
 import { errorStrip, stagePlots } from './view-qpsk.js';
 
 // ---------- what each tab offers ----------
@@ -150,7 +150,7 @@ async function run() {
     $('problem').hidden = true;
   } catch (e) {
     if (!(e instanceof Stopped)) {
-      $('problem').textContent = `This run failed. ${e.message} The plots show the previous run.`;
+      $('problem').textContent = `This run failed. ${sentence(e.message)} The plots show the previous run.`;
       $('problem').hidden = false;
     }
   }
@@ -220,7 +220,7 @@ $('run').addEventListener('click', run);
 $('reset').addEventListener('click', () => { apply(defaults[mode]); changed(); });
 copyLink($('link'));
 shortcut('r', 'Run', run);
-if (innerWidth <= 860) $('channel').open = false;
+fold($('channel'));
 
 showLoader($('loader'));
 onState((s) => { $('run').disabled = s.phase === 'failed'; });

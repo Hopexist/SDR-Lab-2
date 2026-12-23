@@ -43,7 +43,7 @@
       <button type="button" class="btn big" id="reset">Reset</button>
     </div>
     <div id="signal-controls"></div>
-    <details id="channel" open><summary id="channel-summary">Channel settings</summary><div id="channel-controls"></div></details>
+    <details class="fold" id="channel" open><summary id="channel-summary">Channel settings</summary><div id="channel-controls"></div></details>
     <div class="btn-row"><button type="button" class="btn" id="link">Copy link to this setup</button></div>
   </section>
   <div class="plots">
@@ -74,7 +74,7 @@
     </section>
     <section class="card" data-for="qpsk">
       <h2>Where the bit errors are</h2>
-      <p class="desc">Position in the frame, first bit on the left. Scattered marks mean noise. A solid block means the carrier loop slipped.</p>
+      <p class="desc">Position in the frame, first bit on the left. Scattered marks mean noise. A solid block means the carrier loop slipped or the frame was lost.</p>
       <canvas class="error-strip" id="strip" role="img"></canvas>
     </section>
   </div>
