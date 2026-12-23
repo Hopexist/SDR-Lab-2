@@ -3,6 +3,8 @@ name = "sdrsim"
 version = "0.1.0"
 description = "Software-defined radio in simulation: AM, FM and QPSK links, channel effects and BER curves"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "matplotlib>=3.8"]
 
