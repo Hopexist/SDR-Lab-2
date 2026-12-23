@@ -116,7 +116,7 @@ All with seed 1. BER rows give the number of errors counted.
 
 `site/` is a static site that loads this package into the browser with [Pyodide](https://pyodide.org/). It has a live lab
 for AM, FM and QPSK, and a page that measures BER against theory. JavaScript only draws; every number comes from
-`sdrsim`. With the same seed and settings, error counts match desktop Python exactly. It shares its design with
+`sdrsim`. With the same seed and settings, error counts match desktop Python exactly. Its look is related to
 [sdr-web](https://hopexist.github.io/sdr-web/), the JavaScript version.
 
 ```

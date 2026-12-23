@@ -11,7 +11,7 @@ short report.
 - [x] Phase 5: remaining impairments and the BER study
 - [x] Phase 6: README, CI and cross-check with sdr-web
 - [x] Phase 7: website that runs this package in the browser
-- [ ] Phase 8: website redesign
+- [x] Phase 8: website redesign
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -334,6 +334,20 @@ Rules:
 - No new dependencies and no change to `src/`.
 
 Done when every Phase 7 browser test still passes, plus tests for the scale, the stage player and reduced motion.
+
+Measured (headless Chrome):
+- Same settings and seed in the browser and in desktop Python: 37 runs, 181,095 errors in 8,412,000 bits (seeds as in
+  `tools/check_site.mjs`), every count equal.
+- The marks on the scale were read back from the drawing and match the measurement, the interval and theory within 2%
+  (of the value in dB, or of the BER exponent). Zero errors show only the bound, and a slipped frame shows no interval.
+- Contrast is at least WCAG AA in both themes, nothing scrolls sideways at 375 px, and the lab works by keyboard.
+- On a 1.6 Mbit/s connection the text appears in about 1 s, the saved example in 2.4 to 2.9 s and Python in 53 to
+  54 s (four runs). At 50 Mbit/s Python is ready in 4.7 s (one run).
+
+Fixed on the way: the dots of the first two stages were 4 symbols away from the last two, so the same dot was not the
+same symbol. `site/py/bridge.py` had added a filter delay that `matched_filter` already removes. Counts were not affected.
+
+Not verified: Firefox, Safari, real phones, and screen readers.
 
 ## Checked before planning
 
