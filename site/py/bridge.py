@@ -141,11 +141,12 @@ def run_qpsk(s: dict) -> dict:
     }
 
 
-def analog_result(s, sent, received, m, out, fs, edge, shown, nperseg, expected) -> dict:
+def analog_result(s, sent, received, m, out, fs, edge, shown, wave, nperseg, expected) -> dict:
     """What the AM and FM labs share: SNR of the recovered message, and arrays to draw.
 
     `out` is the detector output. Its least-squares gain and offset are removed for the plots, as
-    `output_snr_db` does for the measurement.
+    `output_snr_db` does for the measurement. `shown` samples of the message are drawn, and `wave`
+    samples of the signal that carries it.
     """
     count = min(len(out), len(m))
     inner = slice(edge, count - edge)
@@ -164,9 +165,9 @@ def analog_result(s, sent, received, m, out, fs, edge, shown, nperseg, expected)
         "iq_sent": iq(sent[points]),
         "spectrum": spectrum(sent, received, fs, nperseg),
         "signal": {
-            "t": floats(np.arange(shown) / fs * 1e3),
-            "sent": floats(sent[show].real),
-            "received": floats(received[show].real),
+            "t": floats(np.arange(wave) / fs * 1e3),
+            "sent": floats(sent[edge : edge + wave].real),
+            "received": floats(received[edge : edge + wave].real),
         },
         "message": {
             "t": floats(np.arange(shown) / fs * 1e3),
@@ -198,7 +199,7 @@ def run_am(s: dict) -> dict:
         expected = float(theory.snr_dsb_sc(gamma_db))
     elif undamaged(s) and (kind == "coherent" or mu <= 1 and gamma_db >= 15):
         expected = float(theory.snr_dsb_lc(gamma_db, mu, 0.5))
-    return analog_result(s, sent, x, m, out, fs, 601, 240, 512, expected)
+    return analog_result(s, sent, x, m, out, fs, 601, 240, 240, 512, expected)
 
 
 def run_fm(s: dict) -> dict:
@@ -215,7 +216,7 @@ def run_fm(s: dict) -> dict:
         x, deviation, fs, lowpass_taps(half_band, fs, 513), lowpass_taps(w, fs, 2001)
     )
     expected = float(theory.snr_fm_clicks(cnr_db, beta)) if undamaged(s) else None
-    return analog_result(s, sent, x, m, out, fs, 2400, 2560, 1024, expected)
+    return analog_result(s, sent, x, m, out, fs, 2400, 2560, 320, 1024, expected)
 
 
 def run_lab(s: dict) -> dict:
