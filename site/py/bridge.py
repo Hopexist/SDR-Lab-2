@@ -105,7 +105,10 @@ def run_qpsk(s: dict) -> dict:
     wrong = np.ones(FRAME_BITS, bool)  # bits that never came out count as errors
     wrong[: len(r.bits)] = r.bits != bits[: len(r.bits)]
     errors, slip = int(np.count_nonzero(wrong)), slipped(wrong)
-    first = (len(modem.taps) - 1) // 2 + modem.sps * r.payload_start
+    # The first payload sample on the uncorrected grid, one sample per symbol as if there were no
+    # delay. It is the grid point nearest to where the timing loop took that symbol.
+    taken = r.positions[min(r.payload_start, len(r.positions) - 1)]
+    first = max(0, round(float(taken) / modem.sps)) * modem.sps
     show = slice(r.payload_start, r.payload_start + SHOWN_SYMBOLS)
     # The first stage, at the same scale as the later ones, which work on a leveled signal.
     raw = qpsk.matched_filter(x, modem.taps)[first :: modem.sps][:SHOWN_SYMBOLS]
