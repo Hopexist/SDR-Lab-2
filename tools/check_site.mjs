@@ -320,7 +320,7 @@ const checks = {
     assert(links.length === 5 && new Set(links).size === 5 && links.every((l) => l.startsWith('how.html#')), `the steps link to ${links}`);
     // The words a newcomer needs are explained on the page itself, before Python loads.
     const text = await p.run(`document.querySelector('main').innerText`);
-    for (const words of ['dB compares signal with noise', 'bit error rate (BER), the share of bits', 'Eb/N0 of 7 dB, which is the energy', 'signal-to-noise ratio (SNR)']) assert(text.includes(words), `not explained: ${words}`);
+    for (const words of ['dB is a ratio on a log scale. Here it compares signal with noise, so higher is cleaner', 'This dB is a cost, so lower is better', 'bit error rate (BER), the share of bits', 'Eb/N0 of 7 dB, which is the energy', 'signal-to-noise ratio (SNR)']) assert(text.includes(words), `not explained: ${words}`);
     assert(!/your sentence|placeholder|todo/i.test(text), 'a placeholder is visible');
     const long = await p.run(`[...document.querySelectorAll('main p')].filter((e) => (e.textContent.match(/[.!?]( |$)/g) || []).length > 3 && e.id !== 'result').map((e) => e.textContent.slice(0, 60))`);
     assert(!long.length, `paragraphs over 3 sentences: ${long}`);
