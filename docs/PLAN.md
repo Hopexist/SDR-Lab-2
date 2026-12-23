@@ -12,6 +12,7 @@ short report.
 - [x] Phase 6: README, CI and cross-check with sdr-web
 - [x] Phase 7: website that runs this package in the browser
 - [x] Phase 8: website redesign
+- [ ] Phase 9: a home page for newcomers, and a warmer theme
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -53,6 +54,9 @@ of phase error. Another test confirms that this check would catch a 0.25 dB nois
 In the figure (seed 1), the 20° point at 9 dB is 3.6 standard deviations above theory: 965 errors, 860 expected. It is
 chance, not a bug: 1500 other seeds at that point gave 1,292,435 errors for 1,290,740 expected, with the spread between
 seeds that theory predicts. The seed was kept.
+
+At 7 dB with no phase error, the same script counts 464 errors in 600,000 bits (seed 1): 7.73e-4 measured, 7.73e-4 in
+theory.
 
 `Channel([...])`, which chains impairments, was left to Phase 5.
 
@@ -348,6 +352,29 @@ Fixed on the way: the dots of the first two stages were 4 symbols away from the 
 same symbol. `site/py/bridge.py` had added a filter delay that `matched_filter` already removes. Counts were not affected.
 
 Not verified: Firefox, Safari, real phones, and screen readers.
+
+## Phase 9: a home page for newcomers, and a warmer theme
+
+The home page is for two readers: someone who has never heard of SDR, and an engineer with 30 seconds.
+
+Build, in `site/` only:
+1. Home, in this order: hero, what an SDR is, follow a message, what the constellation shows, measured against theory,
+   what to explore, how it was built. BER, SNR, dB and Eb/N0 are explained where each first appears.
+2. Theme: deep blue-slate and warm off-white, larger text, softer corners. Cyan stays the main accent, with apricot as a
+   second one, used sparingly. Plots take their series colors from the same tokens, with their own steps in each theme.
+3. One wave in the hero, clean, then noisy, then clean. It draws once, and stays still for reduced motion. It is
+   decoration, not data.
+
+Rules:
+- Every number on the home page is in this file. Two are rounded for newcomers and say so, with the exact value beside
+  them: "about 8 bits in 10,000" is 7.73e-4, and "about 3% less power" is 0.11 dB (2.5%).
+- The saved run on the home page is one frame at 6 dB with seed 1: 15 errors in 4,000 bits, 95% interval 2.3e-3 to
+  6.2e-3. It has 0.02 cycles per symbol of frequency offset, 40° of phase, 0.3 symbols of delay and phase noise.
+- Apricot must stay clearly different from the amber of warnings, also for color-blind readers.
+- No new dependencies and no change to `src/`.
+
+Done when every existing test passes, plus tests for the order of the sections, the links of each step, the wave, and
+the distance between colors in both themes.
 
 ## Checked before planning
 
