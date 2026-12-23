@@ -26,21 +26,24 @@
   <a class="sister" href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
 </nav></header>
 <main id="main" tabindex="-1" class="wide">
+<div class="top">
 <h1>Live lab</h1>
-<p class="lead">Send a signal through a damaged channel and see what the receiver gets back. This page runs the real sdrsim
-  Python package in your browser.</p>
-<noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
 <div class="tabs" role="tablist" aria-label="Modulation">
   <button type="button" class="tab" role="tab" id="tab-am" data-mode="am" aria-controls="lab" aria-selected="false" tabindex="-1">AM</button>
   <button type="button" class="tab" role="tab" id="tab-fm" data-mode="fm" aria-controls="lab" aria-selected="false" tabindex="-1">FM</button>
   <button type="button" class="tab" role="tab" id="tab-qpsk" data-mode="qpsk" aria-controls="lab" aria-selected="true">QPSK</button>
 </div>
-<div class="sim-layout" id="lab" role="tabpanel" aria-labelledby="tab-qpsk">
+<p class="lead">Damage a signal and see what the receiver gets back, in real Python.</p>
+</div>
+<noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
+<div class="frame sim-layout" id="lab" role="tabpanel" aria-labelledby="tab-qpsk">
   <section class="panel" aria-label="Controls">
-    <div id="loader"></div>
-    <div class="run-row">
-      <button type="button" class="btn primary big" id="run">Run</button>
-      <button type="button" class="btn big" id="reset">Reset</button>
+    <div class="panel-head">
+      <div id="loader"></div>
+      <div class="run-row">
+        <button type="button" class="btn primary big" id="run">Run</button>
+        <button type="button" class="btn big" id="reset">Reset</button>
+      </div>
     </div>
     <div id="signal-controls"></div>
     <details class="fold" id="channel" open><summary id="channel-summary">Channel settings</summary><div id="channel-controls"></div></details>
@@ -48,7 +51,7 @@
   </section>
   <div class="plots">
     <section class="card readouts" aria-label="Measurements">
-      <dl id="numbers"></dl>
+      <div class="strip" id="numbers"><dl id="readings"></dl><div id="scale"></div></div>
       <p class="explain" id="explain" role="status"></p>
       <p class="warn" id="problem" role="alert" hidden></p>
       <p class="prov" id="prov"></p>

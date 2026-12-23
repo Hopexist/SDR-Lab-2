@@ -27,9 +27,14 @@
 <main id="main" tabindex="-1" class="wide">
 <h1>Results</h1>
 <p class="lead">Every figure in the repository, with what it means. Each is drawn by a script in Python with seed 1. In the SNR and error-rate plots, lines are theory and markers are measurements.</p>
+<ul class="jump" aria-label="On this page">
+  <li><a href="#qpsk">QPSK</a></li>
+  <li><a href="#channel">A damaged channel</a></li>
+  <li><a href="#analog">AM and FM</a></li>
+</ul>
 
-<h2>QPSK</h2>
-<div class="results">
+<h2 id="qpsk">QPSK</h2>
+<div class="frame results">
 <section class="card full">
   <h3>The receiver, stage by stage</h3>
   <a href="img/qpsk_stages.png" aria-label="Open the figure “The receiver, stage by stage” at full size"><img src="img/qpsk_stages.png" width="1984" height="688" alt="Four constellations, from a filled disc to four tight groups."></a>
@@ -62,8 +67,8 @@
 </section>
 </div>
 
-<h2>A damaged channel</h2>
-<div class="results">
+<h2 id="channel">A damaged channel</h2>
+<div class="frame results">
 <section class="card">
   <h3>Fading</h3>
   <a href="img/fading.png" aria-label="Open the figure “Fading” at full size"><img src="img/fading.png" width="1200" height="832" loading="lazy" alt="BER against Eb/N0 for Rayleigh, Rician and no fading. Rayleigh falls far more slowly."></a>
@@ -90,8 +95,8 @@
 </section>
 </div>
 
-<h2>AM and FM</h2>
-<div class="results">
+<h2 id="analog">AM and FM</h2>
+<div class="frame results">
 <section class="card">
   <h3>AM in noise</h3>
   <a href="img/am_snr.png" aria-label="Open the figure “AM in noise” at full size"><img src="img/am_snr.png" width="1200" height="832" loading="lazy" alt="Output SNR against input SNR for three AM receivers, with the envelope detector dropping away at low SNR."></a>

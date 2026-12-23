@@ -5,9 +5,9 @@ let uid = 0;
 const id = () => 'c' + ++uid;
 const clean = (v) => Number(v.toPrecision(12));    // 7 * 0.01 is 0.07, not 0.07000000000000001
 
-// `scale` turns the number shown into the value sent to Python: 2 (%) -> 0.02.
-export function slider({ key, label, min, max, step, unit = '', scale = 1, help }, changed) {
-  const box = el('div', 'ctl'), lab = el('label', '', label), row = el('div', 'ctl-row');
+// `bare` hides a label that only repeats its heading. `scale` turns the number shown into the value sent to Python: 2 (%) -> 0.02.
+export function slider({ key, label, min, max, step, unit = '', scale = 1, help, bare }, changed) {
+  const box = el('div', 'ctl'), lab = el('label', bare ? 'sr-only' : '', label), row = el('div', 'ctl-row');
   const range = el('input'), number = el('input', 'num');
   range.type = 'range';
   number.type = 'number';

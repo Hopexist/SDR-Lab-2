@@ -2,17 +2,18 @@
 import { copyLink, fold, group, readHash, section, seed, select, slider, writeHash } from './controls.js';
 import { Stopped, call, onState, showLoader, start } from './engine.js';
 import { createPlot } from './plot.js';
+import { createScale } from './scale.js';
 import { $, count, el, sci, sentence, shortcut } from './shell.js';
 import { errorStrip, stagePlots } from './view-qpsk.js';
 
 // ---------- what each tab offers ----------
 const TONE = { key: 'tone', label: 'Message tone', min: 300, max: 4500, step: 100, unit: 'Hz' };
-const PHASE = ['Phase offset', [{ key: 'phase_deg', label: 'Phase', min: -180, max: 180, step: 5, unit: '°', start: 40 }]];
+const PHASE = ['Phase offset', [{ key: 'phase_deg', bare: true, label: 'Phase', min: -180, max: 180, step: 5, unit: '°', start: 40 }]];
 const IQ = ['IQ imbalance', [
   { key: 'iq_gain_db', label: 'Gain error', min: -3, max: 3, step: 0.1, unit: 'dB', start: 1 },
   { key: 'iq_phase_deg', label: 'Phase error', min: -20, max: 20, step: 1, unit: '°', start: 5 }]];
-const DC = ['DC offset', [{ key: 'dc', label: 'Offset', min: 0, max: 0.5, step: 0.01, start: 0.05 }]];
-const ADC = ['ADC bits', [{ key: 'adc_bits', label: 'Bits', min: 1, max: 12, step: 1, unit: 'bit', start: 4 }]];
+const DC = ['DC offset', [{ key: 'dc', bare: true, label: 'Offset', min: 0, max: 0.5, step: 0.01, start: 0.05 }]];
+const ADC = ['ADC bits', [{ key: 'adc_bits', bare: true, label: 'Bits', min: 1, max: 12, step: 1, unit: 'bit', start: 4 }]];
 
 const MODES = {
   qpsk: {
@@ -20,10 +21,10 @@ const MODES = {
     channel: [
       ['Frequency offset', [{ key: 'frequency', label: 'Offset, % of the symbol rate', min: -8, max: 8, step: 0.1, unit: '%', scale: 0.01, start: 2 }]],
       PHASE,
-      ['Timing delay', [{ key: 'delay', label: 'Delay', min: 0, max: 1, step: 0.05, unit: 'sym', start: 0.3 }]],
+      ['Timing delay', [{ key: 'delay', bare: true, label: 'Delay', min: 0, max: 1, step: 0.05, unit: 'sym', start: 0.3 }]],
       ['Phase noise', [{ key: 'linewidth', label: 'Linewidth, 10⁻⁵ of the symbol rate', min: 0, max: 50, step: 1, scale: 1e-5, start: 1 }]],
       ['Echo', [{ key: 'echo', label: 'Echo strength, one symbol late', min: 0, max: 0.9, step: 0.05, start: 0.3 }]],
-      ['Clock error', [{ key: 'clock_ppm', label: 'Error', min: -200, max: 200, step: 10, unit: 'ppm', start: 50 }]],
+      ['Clock error', [{ key: 'clock_ppm', bare: true, label: 'Error', min: -200, max: 200, step: 10, unit: 'ppm', start: 50 }]],
       IQ, DC, ADC]
   },
   am: {
@@ -33,9 +34,9 @@ const MODES = {
       [slider, { key: 'mu', label: 'Modulation index (μ)', min: 0.1, max: 1.5, step: 0.05, help: 'Above 1 the envelope folds over. Has no effect without a carrier.' }],
       [slider, TONE]],
     channel: [
-      ['Frequency offset', [{ key: 'frequency', label: 'Offset', min: -2000, max: 2000, step: 5, unit: 'Hz', start: 50 }]],
+      ['Frequency offset', [{ key: 'frequency', bare: true, label: 'Offset', min: -2000, max: 2000, step: 5, unit: 'Hz', start: 50 }]],
       PHASE,
-      ['Phase noise', [{ key: 'linewidth', label: 'Linewidth', min: 0, max: 100, step: 1, unit: 'Hz', start: 5 }]],
+      ['Phase noise', [{ key: 'linewidth', bare: true, label: 'Linewidth', min: 0, max: 100, step: 1, unit: 'Hz', start: 5 }]],
       IQ, DC, ADC]
   },
   fm: {
@@ -44,8 +45,8 @@ const MODES = {
       [slider, { key: 'beta', label: 'Modulation index (β)', min: 1, max: 10, step: 0.5 }],
       [slider, TONE]],
     channel: [
-      ['Frequency offset', [{ key: 'frequency', label: 'Offset', min: -20, max: 20, step: 0.5, unit: 'kHz', scale: 1000, start: 5 }]],
-      ['Phase noise', [{ key: 'linewidth', label: 'Linewidth', min: 0, max: 1000, step: 10, unit: 'Hz', start: 100 }]],
+      ['Frequency offset', [{ key: 'frequency', bare: true, label: 'Offset', min: -20, max: 20, step: 0.5, unit: 'kHz', scale: 1000, start: 5 }]],
+      ['Phase noise', [{ key: 'linewidth', bare: true, label: 'Linewidth', min: 0, max: 1000, step: 10, unit: 'Hz', start: 100 }]],
       ['Echo', [
         { key: 'echo', label: 'Echo strength', min: 0, max: 0.9, step: 0.05, start: 0.3 },
         { key: 'echo_delay', label: 'Echo delay, in samples of 1.04 µs', min: 1, max: 40, step: 1, start: 10 }]],
@@ -61,7 +62,8 @@ const plane = createPlot($('plane'), { name: 'I/Q plane', height: 340, equalAspe
 const message = createPlot($('message'), { name: 'Recovered message', height: 260, xLabel: 'Time (ms)', yLabel: 'Amplitude' });
 const BLUE = '#2f6fe0', ORANGE = '#c76b00', RED = '#d63a3a';
 
-function draw(r) {
+// With `move`, lines draw in and dots move. Not while a slider is dragged: only for a new tab, or when Run is pressed.
+function draw(r, move) {
   const qpsk = r.mode === 'qpsk';
   for (const e of document.querySelectorAll('[data-for]')) e.hidden = (e.dataset.for === 'qpsk') !== qpsk;
   const hz = qpsk ? 1 : 1e3;
@@ -72,7 +74,8 @@ function draw(r) {
   signal.setOptions({ xLabel: qpsk ? 'Time (symbols)' : 'Time (ms)' }).setData([
     { type: 'line', label: 'Received', color: BLUE, lineWidth: 1, x: r.signal.t, y: r.signal.received },
     { type: 'line', label: 'Sent', color: ORANGE, x: r.signal.t, y: r.signal.sent }]);
-  if (qpsk) { drawStages(r); drawStrip(r); return; }
+  if (move) for (const p of [spectrum, signal]) p.animate(500);
+  if (qpsk) { drawStages(r, move); drawStrip(r); return; }
   plane.setData([
     { type: 'scatter', label: 'Received', color: BLUE, radius: 1.3, alpha: 0.5, ...r.iq },
     { type: 'scatter', label: 'Sent', color: ORANGE, radius: 1.6, ...r.iq_sent }]);
@@ -80,13 +83,15 @@ function draw(r) {
     { type: 'line', label: 'Recovered', color: BLUE, lineWidth: 1.2, x: r.message.t, y: r.message.recovered },
     { type: 'line', label: 'Sent', color: ORANGE, x: r.message.t, y: r.message.sent },
     { type: 'line', label: 'Error', color: RED, lineWidth: 1, dash: [4, 3], x: r.message.t, y: r.message.error }]);
+  if (move) message.animate(500);
 }
 
 // ---------- readouts ----------
+const setScale = createScale($('scale'));
 function readouts(items) {
-  $('numbers').replaceChildren(...items.map(([name, ...parts]) => {
-    const div = el('div'), dd = el('dd');
-    parts.forEach((p, i) => dd.append(i ? ' ' : '', el('span', 'nb', p)));
+  $('readings').replaceChildren(...items.map(([name, value, rest]) => {
+    const div = el('div'), dd = el('dd', '', value);
+    if (rest) dd.append(el('small', '', ' ' + rest));
     div.append(el('dt', '', name), dd);
     return div;
   }));
@@ -96,10 +101,13 @@ function describe(s, r, saved) {
   const from = saved ? 'Saved example, not a live run · ' : '';
   if (r.mode === 'qpsk') {
     readouts([
-      ['Bit errors', `${count(r.errors)} of ${count(r.bits)}`],
-      ['Measured BER', r.errors ? sci(r.ber) : `below ${sci(r.interval[1], 1)}`],
-      ['95% interval', ...(r.interval ? [`${sci(r.interval[0], 1)} to`, sci(r.interval[1], 1)] : ['not valid'])],
-      ['Theory, noise only', sci(r.theory)]]);
+      ['Bit errors', count(r.errors), `of ${count(r.bits)}`],
+      ['Measured BER', r.errors ? sci(r.ber) : `below ${sci(r.interval[1], 1)}`]]);
+    setScale({
+      log: true, measured: r.ber, interval: r.interval, theory: r.theory,
+      measuredText: r.interval ? `Measured, 95% interval ${r.errors ? sci(r.interval[0], 1) : '0'} to ${sci(r.interval[1], 1)}` : 'Measured, no valid interval',
+      theoryText: `Theory, noise only ${sci(r.theory)}`
+    });
     const found = s.frequency == null ? '' : ` The receiver measured a frequency offset of ${(r.frequency * 100).toFixed(2)}% (true value ${(s.frequency * 100).toFixed(1)}%).`;
     let text;
     if (r.missing) text = `The receiver lost the frame: ${count(r.missing)} bits never came out, and they count as errors.`;
@@ -113,11 +121,12 @@ function describe(s, r, saved) {
     $('prov').textContent = `${from}Seed ${r.seed} · one frame · ${count(r.bits)} bits · ${count(r.errors)} errors`;
     return;
   }
-  const theory = r.theory_db === null ? 'no formula' : `${r.theory_db.toFixed(1)} dB`;
-  readouts([
-    ['Output SNR, measured', `${r.snr_db.toFixed(1)} dB`],
-    ['Output SNR, theory', theory],
-    ['Input', r.mode === 'am' ? `${s.gamma_db} dB` : `${s.cnr_db} dB`]]);
+  const am = r.mode === 'am';
+  readouts([['Output SNR', r.snr_db.toFixed(1), 'dB'], [am ? 'Input SNR (γ)' : 'Carrier-to-noise', String(am ? s.gamma_db : s.cnr_db), 'dB']]);
+  setScale({
+    min: am ? -10 : 0, max: am ? 40 : 70, measured: r.snr_db, interval: null, theory: r.theory_db,
+    measuredText: `Measured ${r.snr_db.toFixed(1)} dB`, theoryText: r.theory_db === null ? 'Theory: no formula' : `Theory ${r.theory_db.toFixed(1)} dB`
+  });
   let text = 'AM and FM carry no bits, so the result is the SNR of the recovered tone. Distortion counts as noise.';
   if (r.theory_db !== null && r.mode === 'fm') text += ' Theory is Rice’s click model, an approximation near the threshold.';
   if (r.theory_db === null) text += ' There is no simple formula for these settings, so none is shown.';
@@ -137,7 +146,7 @@ function read() {
   return s;
 }
 
-async function run() {
+async function run(move) {
   if (running) { queued = true; return; }
   running = true;
   live = true;
@@ -146,7 +155,7 @@ async function run() {
   const s = read();
   try {
     const r = await call('run_lab', s);
-    if (s.mode === mode) { draw(r); describe(s, r, false); }
+    if (s.mode === mode) { draw(r, move === true); describe(s, r, false); }
     $('problem').hidden = true;
   } catch (e) {
     if (!(e instanceof Stopped)) {
@@ -167,7 +176,7 @@ function changed() {
   summary();
   writeHash(read());
   clearTimeout(timer);
-  timer = setTimeout(run, 200);
+  timer = setTimeout(() => run(), 200);
 }
 
 function apply(settings) {
@@ -196,7 +205,7 @@ async function show(next, settings) {
   if (mode !== next) return;                       // another tab was chosen meanwhile
   defaults[mode] = example.settings;
   apply(settings ? { ...example.settings, ...blank(), ...settings } : example.settings);
-  draw(example.result);
+  draw(example.result, true);
   describe(example.settings, example.result, true);
   if (settings || live) run();
 }
@@ -216,16 +225,18 @@ tabs.forEach((t, i) => {
     next.click();
   });
 });
-$('run').addEventListener('click', run);
+$('run').addEventListener('click', () => run(true));
 $('reset').addEventListener('click', () => { apply(defaults[mode]); changed(); });
 copyLink($('link'));
-shortcut('r', 'Run', run);
+shortcut('r', 'Run', () => run(true));
 fold($('channel'));
 
 showLoader($('loader'));
 onState((s) => { $('run').disabled = s.phase === 'failed'; });
 const wanted = readHash();
 const linked = Object.hasOwn(MODES, wanted.mode);
-show(linked ? wanted.mode : 'qpsk', linked ? wanted : null);
+// The example comes first, so a slow connection shows it before the much larger download starts.
+try { await show(linked ? wanted.mode : 'qpsk', linked ? wanted : null); }
+catch (e) { $('problem').textContent = sentence(e.message); $('problem').hidden = false; }
 // Load Python now, unless the visitor asked their browser to save data: then wait for Run or a changed setting.
 if (!navigator.connection?.saveData) start();

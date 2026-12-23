@@ -26,31 +26,38 @@
   <a class="sister" href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
 </nav></header>
 <main id="main" tabindex="-1" class="wide">
+<div class="top">
 <h1>Bit error rate</h1>
-<p class="lead">Count real errors at each noise level and compare the rate with theory. Bars are 95% intervals: the range that
-  fits the errors counted.</p>
+<p class="lead">Count real errors at each noise level and compare the rate with theory.</p>
+</div>
 <noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
-<div class="sim-layout">
+<div class="frame sim-layout">
   <section class="panel" aria-label="Controls">
-    <div id="loader"></div>
-    <div class="run-row">
-      <button type="button" class="btn primary big" id="run">Run</button>
-      <button type="button" class="btn big" id="stop" disabled>Stop</button>
+    <div class="panel-head">
+      <div id="loader"></div>
+      <div class="run-row">
+        <button type="button" class="btn primary big" id="run">Run</button>
+        <button type="button" class="btn big" id="stop" disabled>Stop</button>
+      </div>
+      <progress id="bar" aria-label="Points measured" hidden></progress>
     </div>
-    <progress id="bar" aria-label="Points measured" hidden></progress>
     <div id="link-controls"></div>
     <details class="fold" id="more" open><summary>Range and accuracy</summary><div id="more-controls"></div></details>
     <div class="btn-row"><button type="button" class="btn" id="link">Copy link to this setup</button></div>
   </section>
   <div class="plots">
+    <section class="card readouts" aria-label="Measurements">
+      <div class="strip"><dl id="readings"></dl><div id="scale"></div></div>
+      <p class="explain" id="verdict" role="status"></p>
+      <p class="warn" id="problem" role="alert" hidden></p>
+      <p class="warn" id="stale" hidden>The settings have changed since this run. Press Run to measure them.</p>
+      <p class="prov" id="prov"></p>
+    </section>
     <section class="card">
       <h2 id="case">Noise only</h2>
-      <p id="verdict" role="status"></p>
-      <p class="warn" id="problem" role="alert" hidden></p>
-      <p class="desc" id="stale" hidden>The settings have changed since this run. Press Run to measure them.</p>
+      <p class="desc">Bars are 95% intervals: the range that fits the errors counted.</p>
       <canvas id="plot"></canvas>
       <p class="desc" id="note" hidden></p>
-      <p class="prov" id="prov"></p>
     </section>
     <section class="card">
       <h2>Every point</h2>
