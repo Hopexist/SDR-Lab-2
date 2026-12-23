@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · sdrsim</title>
+<meta name="description" content="The signal chain of the simulated radio, stage by stage, linked to its Python source.">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1215'/%3E%3Cpath d='M4 16c3-11 6-11 8 0s5 11 8 0 5-11 8 0' stroke='%2338c6dc' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js"></script>
+<script type="module" src="js/shell.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main">
+  <a class="brand" href="index.html">sdrsim</a><span class="pytag">Python reference</span><span class="break"></span>
+  <a href="index.html">Home</a>
+  <a href="lab.html">Live lab</a>
+  <a href="ber.html">BER</a>
+  <a href="results.html">Results</a>
+  <a href="how.html" aria-current="page">How it works</a>
+  <a class="sister" href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
+</nav></header>
+<main id="main" tabindex="-1">
+<h1>How it works</h1>
+<p class="lead">The radio is a chain of small Python functions. Each box links to its source file.</p>
+
+<section class="card">
+  <h2>QPSK transmitter</h2>
+  <ol class="chain">
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/modem.py">Bits</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/qpsk.py">Two bits per symbol</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/filters.py">Pulse shaping</a></li>
+</ol>
+  <h2>Channel</h2>
+  <ol class="chain">
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Echoes</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Clock, delay, frequency, phase</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Noise</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">Receiver faults: IQ, DC, ADC</a></li>
+</ol>
+  <h2>QPSK receiver</h2>
+  <ol class="chain">
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">Level and frequency</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/qpsk.py">Matched filter</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">Timing loop</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">Carrier loop</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">Frame sync</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/modem.py">Bits</a></li>
+</ol>
+  <h2>AM and FM</h2>
+  <p>They use the same channel, with their own modulators and detectors.</p>
+  <ol class="chain plain">
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/analog/am.py">AM: envelope and coherent detectors</a></li>
+  <li><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/analog/fm.py">FM: phase-difference detector</a></li>
+</ol>
+</section>
+
+<section class="card">
+  <h2>What each stage does</h2>
+  <div class="scroll-x" tabindex="0" role="region" aria-label="Stages and source files">
+  <table class="data wrap">
+    <thead><tr><th scope="col">Stage</th><th scope="col">In plain words</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+      <tr><td>Pulse shaping</td><td>Rounds each symbol into a smooth pulse, so the signal stays inside its band.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/filters.py">filters.py</a></td></tr>
+      <tr><td>Channel</td><td>Adds echoes, clock, frequency and phase errors, noise, and receiver faults. Each is one function.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/channel.py">channel.py</a></td></tr>
+      <tr><td>Level and frequency</td><td>Measures how strong the signal is and how far off its frequency is, then corrects both.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">sync.py</a></td></tr>
+      <tr><td>Matched filter</td><td>Uses the same pulse shape again, which gathers each symbol’s energy and rejects the most noise.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/qpsk.py">qpsk.py</a></td></tr>
+      <tr><td>Timing loop</td><td>Finds the best moment to sample each symbol, and keeps following it.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">sync.py</a></td></tr>
+      <tr><td>Carrier loop</td><td>Removes the remaining rotation, one symbol at a time.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">sync.py</a></td></tr>
+      <tr><td>Frame sync</td><td>Finds a known pattern that marks the start of the message, and fixes the remaining quarter-turn doubt.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/digital/sync.py">sync.py</a></td></tr>
+      <tr><td>Error counting</td><td>Repeats the link until enough errors are counted, and gives a 95% interval.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/ber.py">ber.py</a></td></tr>
+      <tr><td>Theory</td><td>The formulas that every curve is compared with.</td><td><a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/src/sdrsim/theory.py">theory.py</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card" id="agreement">
+  <h2>Why trust it</h2>
+  <p>Every modulation and impairment is tested against a formula, with limits set by the number of errors counted.</p>
+  <p><a href="https://hopexist.github.io/sdr-web/">sdr-web</a> is a separate JavaScript version. The two share no signal
+    processing code. Their error rates agree in nine test cases, and this receiver decodes a noisy transmission made by
+    sdr-web without errors. See <a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/tests/test_sdr_web.py">the comparison</a>.</p>
+</section>
+
+<section class="card">
+  <h2>How Python runs in this page</h2>
+  <p>Your browser downloads <a href="https://pyodide.org/">Pyodide</a>, which is Python compiled for the web, then the
+    sdrsim package built from this repository. Python runs in a background worker, so the page stays responsive.</p>
+  <p>JavaScript only draws the plots. The numbers all come from Python, through
+    <a href="https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/site/py/bridge.py">one small file</a> that contains no signal processing.</p>
+  <p>All files come from this site. There are no trackers, and nothing you enter is sent anywhere. Your light or dark choice
+    is stored in your browser.</p>
+</section>
+
+<section class="card">
+  <h2>What it leaves out</h2>
+  <p>The receiver has no equalizer or channel estimation, so strong echoes defeat it. Nothing has been tested on real radio
+    recordings. Training symbols at the start of each frame aren’t counted in Eb/N0.</p>
+</section>
+</main>
+<footer class="site-footer">
+  <span class="ver">sdrsim</span>
+  <a href="https://github.com/Hopexist/Software-defined-radio-in-simulation">Source code</a>
+  <a href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
+  <a href="THIRD_PARTY.txt">Licenses</a>
+  <button type="button" class="link-btn" id="shortcuts">Shortcuts</button>
+  <button type="button" class="link-btn" id="theme">Light or dark</button>
+  <span class="grow"></span>
+  <span>Runs in your browser. Nothing you enter is sent anywhere.</span>
+</footer>
+</body>
+</html>
