@@ -38,3 +38,13 @@ def test_negative_frequency_tone_lands_on_the_negative_side():
 def test_welch_rejects_bad_segment_length(nperseg):
     with pytest.raises(ValueError):
         spectrum.welch(np.ones(100), 1.0, nperseg)
+
+
+def test_welch_does_not_build_a_view_of_every_offset(monkeypatch):
+    """Such a view is too large to address on 32-bit systems, including Python in a browser."""
+
+    def refuse(*_args, **_kwargs):
+        raise AssertionError("sliding_window_view used")
+
+    monkeypatch.setattr(np.lib.stride_tricks, "sliding_window_view", refuse)
+    spectrum.welch(np.ones(4096, complex), 1.0, 256)

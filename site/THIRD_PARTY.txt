@@ -1,0 +1,8 @@
+This site's own code is MIT licensed: https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/LICENSE
+
+It also serves these, unmodified:
+
+Pyodide 314.0.8         Mozilla Public License 2.0. Source: https://github.com/pyodide/pyodide/tree/314.0.8
+CPython (in Pyodide)    Python Software Foundation License. Source: https://github.com/python/cpython
+NumPy 2.4.6             BSD 3-Clause. Its license files are inside the wheel. Source: https://github.com/numpy/numpy
+Michroma font           SIL Open Font License 1.1, see fonts/OFL-Michroma.txt

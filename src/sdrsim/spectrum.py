@@ -22,7 +22,10 @@ def welch(
         raise ValueError(f"nperseg must be between 2 and len(x) = {len(x)}, got {nperseg}")
     window = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(nperseg) / nperseg)
     step = nperseg - nperseg // 2
-    segments = np.lib.stride_tricks.sliding_window_view(x, nperseg)[::step]
+    # Index only the segments used. A sliding window view would span every offset, which is too
+    # large to address on 32-bit systems, including Python in a browser.
+    starts = np.arange(0, len(x) - nperseg + 1, step)
+    segments = x[starts[:, np.newaxis] + np.arange(nperseg)]
     spectra = np.fft.fft(segments * window, axis=1)
     psd = np.mean(np.abs(spectra) ** 2, axis=0) / (fs * np.sum(window**2))
     return np.fft.fftshift(np.fft.fftfreq(nperseg, 1 / fs)), np.fft.fftshift(psd)

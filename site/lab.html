@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live lab · sdrsim</title>
+<meta name="description" content="Send AM, FM or QPSK through noise and impairments, with the real Python receiver running in your browser.">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1215'/%3E%3Cpath d='M4 16c3-11 6-11 8 0s5 11 8 0 5-11 8 0' stroke='%2338c6dc' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js"></script>
+<script type="module" src="js/shell.js"></script>
+<script type="module" src="js/lab.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main">
+  <a class="brand" href="index.html">sdrsim</a><span class="pytag">Python reference</span><span class="break"></span>
+  <a href="index.html">Home</a>
+  <a href="lab.html" aria-current="page">Live lab</a>
+  <a href="ber.html">BER</a>
+  <a href="results.html">Results</a>
+  <a href="how.html">How it works</a>
+  <a class="sister" href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
+</nav></header>
+<main id="main" tabindex="-1" class="wide">
+<h1>Live lab</h1>
+<p class="lead">Send a signal through a damaged channel and see what the receiver gets back. This page runs the real sdrsim
+  Python package in your browser.</p>
+<noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
+<div class="tabs" role="tablist" aria-label="Modulation">
+  <button type="button" class="tab" role="tab" id="tab-am" data-mode="am" aria-controls="lab" aria-selected="false" tabindex="-1">AM</button>
+  <button type="button" class="tab" role="tab" id="tab-fm" data-mode="fm" aria-controls="lab" aria-selected="false" tabindex="-1">FM</button>
+  <button type="button" class="tab" role="tab" id="tab-qpsk" data-mode="qpsk" aria-controls="lab" aria-selected="true">QPSK</button>
+</div>
+<div class="sim-layout" id="lab" role="tabpanel" aria-labelledby="tab-qpsk">
+  <section class="panel" aria-label="Controls">
+    <div id="loader"></div>
+    <div class="run-row">
+      <button type="button" class="btn primary big" id="run">Run</button>
+      <button type="button" class="btn big" id="reset">Reset</button>
+    </div>
+    <div id="signal-controls"></div>
+    <details class="fold" id="channel" open><summary id="channel-summary">Channel settings</summary><div id="channel-controls"></div></details>
+    <div class="btn-row"><button type="button" class="btn" id="link">Copy link to this setup</button></div>
+  </section>
+  <div class="plots">
+    <section class="card readouts" aria-label="Measurements">
+      <dl id="numbers"></dl>
+      <p class="explain" id="explain" role="status"></p>
+      <p class="warn" id="problem" role="alert" hidden></p>
+      <p class="prov" id="prov"></p>
+    </section>
+    <section class="card" data-for="qpsk">
+      <h2>Constellation, stage by stage</h2>
+      <p class="desc">Each dot is one received symbol. The receiver turns the blur into four groups. Red crosses are symbols decoded wrongly.</p>
+      <div class="stages" id="stages"></div>
+    </section>
+    <section class="card" data-for="analog" hidden>
+      <h2>Recovered message</h2>
+      <p class="desc">What the receiver got back, the tone that was sent, and the difference.</p>
+      <canvas id="message"></canvas>
+    </section>
+    <div class="two">
+      <section class="card"><h2>Spectrum</h2><p class="desc">Received signal against the clean one, relative to the sample rate.</p><canvas id="spectrum"></canvas></section>
+      <section class="card"><h2>Signal</h2><p class="desc">The in-phase part, as it arrives and as it was sent.</p><canvas id="signal"></canvas></section>
+    </div>
+    <section class="card" data-for="analog" hidden>
+      <h2>I/Q plane</h2>
+      <p class="desc">The analog version of a constellation. AM moves along a line and FM around a circle.</p>
+      <div class="plane"><canvas id="plane"></canvas></div>
+    </section>
+    <section class="card" data-for="qpsk">
+      <h2>Where the bit errors are</h2>
+      <p class="desc">Position in the frame, first bit on the left. Scattered marks mean noise. A solid block means the carrier loop slipped or the frame was lost.</p>
+      <canvas class="error-strip" id="strip" role="img"></canvas>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <span class="ver">sdrsim</span>
+  <a href="https://github.com/Hopexist/Software-defined-radio-in-simulation">Source code</a>
+  <a href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
+  <a href="THIRD_PARTY.txt">Licenses</a>
+  <button type="button" class="link-btn" id="shortcuts">Shortcuts</button>
+  <button type="button" class="link-btn" id="theme">Light or dark</button>
+  <span class="grow"></span>
+  <span>Runs in your browser. Nothing you enter is sent anywhere.</span>
+</footer>
+</body>
+</html>

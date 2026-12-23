@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sdrsim: a software-defined radio in Python</title>
+<meta name="description" content="AM, FM and QPSK radios written from scratch in Python, running in your browser and checked against theory.">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1215'/%3E%3Cpath d='M4 16c3-11 6-11 8 0s5 11 8 0 5-11 8 0' stroke='%2338c6dc' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js"></script>
+<script type="module" src="js/shell.js"></script>
+<script type="module" src="js/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main">
+  <a class="brand" href="index.html">sdrsim</a><span class="pytag">Python reference</span><span class="break"></span>
+  <a href="index.html" aria-current="page">Home</a>
+  <a href="lab.html">Live lab</a>
+  <a href="ber.html">BER</a>
+  <a href="results.html">Results</a>
+  <a href="how.html">How it works</a>
+  <a class="sister" href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
+</nav></header>
+<main id="main" tabindex="-1">
+<section class="hero">
+  <h1>A software-defined radio, simulated in Python</h1>
+  <p class="tagline">AM · FM · QPSK · the Python reference</p>
+  <p class="sub">Send a message through a channel that damages it the way real ones do, and watch the receiver repair it.
+    Everything is written from scratch in NumPy and checked against theory. There is no radio hardware.</p>
+  <div class="btn-row">
+    <button type="button" class="btn primary big" id="run">Run it</button>
+    <a class="btn big" href="lab.html">Open the live lab</a>
+  </div>
+  <p class="desc muted">“Run it” loads the real Python package into this page (about 9 MB, once), then sends one frame of bits.</p>
+  <noscript><p class="warn">The live parts need JavaScript. The results and explanations on the other pages don’t.</p></noscript>
+</section>
+
+<section class="card" id="live" hidden aria-label="Live run">
+  <div id="loader"></div>
+  <p id="result" aria-live="polite"></p>
+  <div id="live-result" hidden>
+    <h2>Your run, stage by stage</h2>
+    <p class="desc">Each dot is a received symbol. Red crosses are symbols decoded wrongly.</p>
+    <div class="stages" id="stages"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>What the receiver does</h2>
+  <p class="desc">One saved frame with a frequency offset, half a symbol of delay and a phase error. Each stage fixes one of them.</p>
+  <figure>
+    <img src="img/qpsk_stages.png" width="1984" height="688" alt="Four constellation plots. After the matched filter the symbols form a filled disc. Fixing the frequency, then the timing, then the phase turns them into four tight groups.">
+    <figcaption>Left to right: matched filter only, then frequency, timing, and phase fixed. Eb/N0 is 12 dB, seed 1.</figcaption>
+  </figure>
+</section>
+
+<h2>Measured against theory</h2>
+<div class="stats">
+  <div class="stat"><span class="v">7.73e-4</span><span class="k">QPSK bit error rate at 7 dB: 464 errors, seed 1. Theory: 7.73e-4.</span></div>
+  <div class="stat"><span class="v">0.11 dB</span><span class="k">Cost of real synchronization at 7 dB. 95% interval: 0.07 to 0.15 dB, seed 1.</span></div>
+  <div class="stat"><span class="v">46.7 dB</span><span class="k">FM output SNR at β = 5 and 20 dB carrier-to-noise. Theory: 46.5 dB.</span></div>
+</div>
+
+<h2>Two versions of one radio</h2>
+<p>This site runs the Python package. <a href="https://hopexist.github.io/sdr-web/">sdr-web</a> is a separate
+  JavaScript version of the same radio. They share this design but no signal processing code, so when their results agree,
+  that is evidence that both are right. <a href="how.html#agreement">How they were compared</a>.</p>
+</main>
+<footer class="site-footer">
+  <span class="ver">sdrsim</span>
+  <a href="https://github.com/Hopexist/Software-defined-radio-in-simulation">Source code</a>
+  <a href="https://hopexist.github.io/sdr-web/">JavaScript version: sdr-web</a>
+  <a href="THIRD_PARTY.txt">Licenses</a>
+  <button type="button" class="link-btn" id="shortcuts">Shortcuts</button>
+  <button type="button" class="link-btn" id="theme">Light or dark</button>
+  <span class="grow"></span>
+  <span>Runs in your browser. Nothing you enter is sent anywhere.</span>
+</footer>
+</body>
+</html>
