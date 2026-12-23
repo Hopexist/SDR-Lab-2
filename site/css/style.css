@@ -4,29 +4,32 @@
 /* ---------- tokens ---------- */
 :root {
   color-scheme: dark;
-  /* chassis, panels, screens */
-  --bg: #0a0d0f;
-  --surface: #11161a;
-  --surface-2: #171e23;
-  --screen: #0d1215;
-  --line: #243039;
-  --line-strong: #5b6c78;          /* form-control borders: ≥ 3:1 on the surface */
-  --fg: #e6edf1;
-  --muted: #9badb8;
-  --accent: #38c6dc;               /* the one accent: the scope's channel-2 cyan */
-  --on-accent: #031417;
-  --accent-soft: rgba(56, 198, 220, 0.14);
-  --ok: #4fd18b;  --ok-soft: rgba(79, 209, 139, 0.12);
-  --warn: #f0b04a; --warn-soft: rgba(240, 176, 74, 0.12);
-  --err: #ff6f6f; --err-soft: rgba(255, 111, 111, 0.12);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
+  /* background, cards, controls: each step is clearly lighter than the one before */
+  --bg: #17202c;
+  --surface: #202c3b;
+  --surface-2: #2c3a4c;
+  --screen: #1a2431;
+  --line: #364658;
+  --line-strong: #8599af;          /* form-control borders: ≥ 3:1 on the surface */
+  --fg: #edf2f7;
+  --muted: #b4c1cf;
+  --accent: #4fcbe0;               /* the main accent: the scope's channel-2 cyan */
+  --on-accent: #06202a;
+  --accent-soft: rgba(79, 203, 224, 0.14);
+  --warm: #e8935f;                 /* apricot, for decoration only. Kept well apart from --warn (tests/test_site_colors.py) */
+  --ok: #62d79a;  --ok-soft: rgba(98, 215, 154, 0.12);
+  --warn: #ffd86b; --warn-soft: rgba(255, 216, 107, 0.10);
+  --err: #ffa3ad; --err-soft: rgba(255, 163, 173, 0.12);
+  --shadow: 0 1px 2px rgba(6, 12, 20, 0.25), 0 6px 20px rgba(6, 12, 20, 0.18);
   /* plots (read by js/plot.js) */
-  --plot-bg: #0d1215;
-  --plot-fg: #b9c7cf;
-  --plot-axis: #4b5d68;
-  --plot-grid: #1e2a31;
-  --plot-grid-minor: #152027;
-  --plot-band: rgba(56, 198, 220, 0.10);
+  --plot-bg: #1a2431;
+  --plot-fg: #b4c1cf;
+  --plot-axis: #5d7085;
+  --plot-grid: #263344;
+  --plot-grid-minor: #202c3b;
+  --plot-band: rgba(79, 203, 224, 0.12);
+  /* series: what a color means is the same in every plot */
+  --theory: #5b8ff5; --measured: #d9822b; --bursts: #dfe6ee; --wrong: #d63150; --dot: #4bb4d3;
   /* legacy names still used by page scripts */
   --card: var(--surface);
   --border: var(--line);
@@ -39,11 +42,11 @@
   --display: "Michroma", "Eurostile", "Bank Gothic", system-ui, sans-serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-lg: 1.125rem; --fs-xl: 1.375rem; --fs-2xl: 1.75rem;
+  --fs-xs: 0.8125rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.1875rem; --fs-xl: 1.5rem; --fs-2xl: 1.875rem;
 
   /* space: 4 / 8 px grid */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-  --radius: 6px; --radius-lg: 10px;
+  --radius: 8px; --radius-lg: 14px;
 
   /* motion (SDR.motion scales these to 0 when Motion is Off) */
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms; --dur-4: 500ms; --dur-5: 700ms;
@@ -56,30 +59,34 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --bg: #e9edef; --surface: #ffffff; --surface-2: #f3f6f7; --screen: #ffffff;
-    --line: #d3dbdf; --line-strong: #7d8d96;
-    --fg: #0f171b; --muted: #4f5f68;
-    --accent: #006d82; --on-accent: #ffffff; --accent-soft: rgba(0, 109, 130, 0.10);
+    --bg: #f8f4ed; --surface: #fffdfa; --surface-2: #f3ede3; --screen: #fffdfa;
+    --line: #e2d9ca; --line-strong: #857c6e;
+    --fg: #25272b; --muted: #5c5a55;
+    --accent: #006b80; --on-accent: #ffffff; --accent-soft: rgba(0, 107, 128, 0.10);
+    --warm: #cc6a3a;
     --ok: #0e6630; --ok-soft: rgba(14, 102, 48, 0.09);
-    --warn: #925400; --warn-soft: rgba(146, 84, 0, 0.10);
+    --warn: #7a5200; --warn-soft: rgba(122, 82, 0, 0.10);
     --err: #ad2020; --err-soft: rgba(173, 32, 32, 0.08);
-    --shadow: 0 1px 2px rgba(15, 23, 27, 0.08), 0 8px 24px rgba(15, 23, 27, 0.08);
-    --plot-bg: #ffffff; --plot-fg: #2a3439; --plot-axis: #8796a0; --plot-grid: #e1e7ea; --plot-grid-minor: #f0f3f5;
-    --plot-band: rgba(0, 109, 130, 0.08);
+    --shadow: 0 1px 2px rgba(80, 60, 30, 0.07), 0 6px 20px rgba(80, 60, 30, 0.07);
+    --plot-bg: #fffdfa; --plot-fg: #3d3b37; --plot-axis: #a0978a; --plot-grid: #ebe4d8; --plot-grid-minor: #f4efe6;
+    --plot-band: rgba(0, 107, 128, 0.10);
+    --theory: #2f6fe0; --measured: #c76b00; --bursts: #14161a; --wrong: #a3172f; --dot: #2788ab;
   }
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #e9edef; --surface: #ffffff; --surface-2: #f3f6f7; --screen: #ffffff;
-  --line: #d3dbdf; --line-strong: #7d8d96;
-  --fg: #0f171b; --muted: #4f5f68;
-  --accent: #006d82; --on-accent: #ffffff; --accent-soft: rgba(0, 109, 130, 0.10);
+  --bg: #f8f4ed; --surface: #fffdfa; --surface-2: #f3ede3; --screen: #fffdfa;
+  --line: #e2d9ca; --line-strong: #857c6e;
+  --fg: #25272b; --muted: #5c5a55;
+  --accent: #006b80; --on-accent: #ffffff; --accent-soft: rgba(0, 107, 128, 0.10);
+  --warm: #cc6a3a;
   --ok: #0e6630; --ok-soft: rgba(14, 102, 48, 0.09);
-  --warn: #925400; --warn-soft: rgba(146, 84, 0, 0.10);
+  --warn: #7a5200; --warn-soft: rgba(122, 82, 0, 0.10);
   --err: #ad2020; --err-soft: rgba(173, 32, 32, 0.08);
-  --shadow: 0 1px 2px rgba(15, 23, 27, 0.08), 0 8px 24px rgba(15, 23, 27, 0.08);
-  --plot-bg: #ffffff; --plot-fg: #2a3439; --plot-axis: #8796a0; --plot-grid: #e1e7ea; --plot-grid-minor: #f0f3f5;
-  --plot-band: rgba(0, 109, 130, 0.08);
+  --shadow: 0 1px 2px rgba(80, 60, 30, 0.07), 0 6px 20px rgba(80, 60, 30, 0.07);
+  --plot-bg: #fffdfa; --plot-fg: #3d3b37; --plot-axis: #a0978a; --plot-grid: #ebe4d8; --plot-grid-minor: #f4efe6;
+  --plot-band: rgba(0, 107, 128, 0.10);
+  --theory: #2f6fe0; --measured: #c76b00; --bursts: #14161a; --wrong: #a3172f; --dot: #2788ab;
 }
 
 /* ---------- base ---------- */
@@ -90,7 +97,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: var(--fs-md)/1.55 var(--sans);
+  font: var(--fs-md)/1.6 var(--sans);
   overflow-x: clip;
 }
 ::selection { background: var(--accent); color: var(--on-accent); }
@@ -155,7 +162,7 @@ main.wide { max-width: 1400px; }
   .tagline { letter-spacing: 0.02em; font-size: var(--fs-sm); }
 }
 /* One frame holds the parts of a page, divided by thin lines instead of boxes with gaps. */
-.frame { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); overflow: clip; }
+.frame { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); overflow: clip; }
 .card { padding: var(--s4) 20px; border-bottom: 1px solid var(--line); min-width: 0; }
 .card:last-child { border-bottom: 0; }
 .sim-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
@@ -265,13 +272,15 @@ progress { accent-color: var(--accent); height: 6px; }
 .scale-key { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: 0; font-size: var(--fs-xs); color: var(--muted); }
 .key { display: inline-flex; align-items: center; gap: 6px; }
 .key i { flex: none; }
-.key.measured i { width: 18px; height: 10px; background: radial-gradient(circle at center, #c76b00 4.5px, transparent 5px), linear-gradient(#c76b00, #c76b00) center / 100% 4px no-repeat; }
-.key.point i { width: 10px; height: 10px; border-radius: 50%; background: #c76b00; }
-.key.theory i { border: 6px solid transparent; border-top: 9px solid #2f6fe0; border-bottom: 0; }
+.key.measured i { width: 18px; height: 10px; background: radial-gradient(circle at center, var(--measured) 4.5px, transparent 5px), linear-gradient(var(--measured), var(--measured)) center / 100% 4px no-repeat; }
+.key.point i { width: 10px; height: 10px; border-radius: 50%; background: var(--measured); }
+.key.theory i { border: 6px solid transparent; border-top: 9px solid var(--theory); border-bottom: 0; }
 .scale { height: 54px; }
 .scale svg { display: block; }
 .scale .tick { stroke: var(--line-strong); }
-.scale .dot { stroke: var(--screen); stroke-width: 1.5; }
+.scale .bar { stroke: var(--measured); }
+.scale .dot { fill: var(--measured); stroke: var(--screen); stroke-width: 1.5; }
+.scale .tip { fill: var(--theory); }
 .scale text { fill: var(--muted); font: 11px var(--mono); }
 .readouts .explain { margin: var(--s2) 0 0; font-size: var(--fs-sm); min-height: 1.5em; }
 @media (max-width: 1000px) { .strip { grid-template-columns: minmax(0, 1fr); } }

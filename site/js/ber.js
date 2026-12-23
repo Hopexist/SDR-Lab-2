@@ -62,15 +62,15 @@ function draw(saved) {
   const xy = (list, y) => ({ x: list.map((p) => p.ebn0_db), y: list.map(y) });
   const measured = pick((p) => p.errors && p.interval), bursts = pick((p) => p.errors && !p.interval), none = pick((p) => !p.errors);
   const series = [];
-  if (theory) series.push({ type: 'line', label: CASES[shown.case].theory, color: '#2f6fe0', ...theory });
+  if (theory) series.push({ type: 'line', label: CASES[shown.case].theory, color: '--theory', ...theory });
   if (measured.length) {
     series.push({
-      type: 'errorbar', label: 'Measured, 95% interval', color: '#c76b00', ...xy(measured, (p) => p.ber), radius: 4,
+      type: 'errorbar', label: 'Measured, 95% interval', color: '--measured', ...xy(measured, (p) => p.ber), radius: 4,
       yLow: measured.map((p) => p.interval[0]), yHigh: measured.map((p) => p.interval[1]), info: measured.map((p) => `${p.errors} errors`)
     });
   }
-  if (bursts.length) series.push({ type: 'scatter', label: 'Measured, no valid interval', color: '#8b4ee8', cross: true, radius: 4, ...xy(bursts, (p) => p.ber) });
-  if (none.length) series.push({ type: 'upper', label: 'No errors: upper bound', color: '#c76b00', ...xy(none, (p) => (p.interval ? p.interval[1] : 1)) });
+  if (bursts.length) series.push({ type: 'scatter', label: 'Measured, no valid interval', color: '--bursts', cross: true, radius: 4, ...xy(bursts, (p) => p.ber) });
+  if (none.length) series.push({ type: 'upper', label: 'No errors: upper bound', color: '--measured', ...xy(none, (p) => (p.interval ? p.interval[1] : 1)) });
   const lowest = Math.min(...points.map((p) => (p.errors ? (p.interval ? p.interval[0] : p.ber) : p.interval ? p.interval[1] / 10 : 1)), 0.1);
   // Theory can fall far below anything a short run can see, so the axis follows the measurements.
   const least = theory ? Math.min(...theory.y) : 1;

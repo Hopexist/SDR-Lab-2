@@ -2,7 +2,7 @@
 import { createPlot, still } from './plot.js';
 import { el } from './shell.js';
 
-const DOTS = '#2f9fc4', WRONG = '#d63a3a';
+const DOTS = '--dot', WRONG = '--wrong';
 const VIEW = { equalAspect: true, xLim: [-1.7, 1.7], yLim: [-1.7, 1.7], legend: false, compact: true };
 
 // One stage of a frame. With `from`, the dots start at their place in that earlier stage.

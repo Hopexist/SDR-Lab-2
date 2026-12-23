@@ -60,7 +60,7 @@ const spectrum = createPlot($('spectrum'), { name: 'Spectrum', height: 260, yLab
 const signal = createPlot($('signal'), { name: 'Signal', height: 260, yLabel: 'In-phase amplitude' });
 const plane = createPlot($('plane'), { name: 'I/Q plane', height: 340, equalAspect: true, xLabel: 'In phase', yLabel: 'Quadrature' });
 const message = createPlot($('message'), { name: 'Recovered message', height: 260, xLabel: 'Time (ms)', yLabel: 'Amplitude' });
-const BLUE = '#2f6fe0', ORANGE = '#c76b00', RED = '#d63a3a';
+const BLUE = '--theory', ORANGE = '--measured', RED = '--wrong';
 
 // With `move`, lines draw in and dots move. Not while a slider is dragged: only for a new tab, or when Run is pressed.
 function draw(r, move) {

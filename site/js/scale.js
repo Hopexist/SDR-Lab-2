@@ -1,7 +1,6 @@
 // An instrument scale: one measurement, its 95% interval, and theory on the same axis.
 import { el } from './shell.js';
 
-const MEASURED = '#c76b00', THEORY = '#2f6fe0';      // the same colors as in the plots
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const power10 = (e) => '10' + [...String(e)].map((c) => SUP[c]).join('');
 
@@ -49,10 +48,10 @@ export function createScale(box) {
     const zero = spec.log && spec.measured === 0;
     if (spec.interval) {
       const from = zero ? pad : x(Math.max(spec.interval[0], 10 ** lo)), to = x(spec.interval[1]);
-      out.append(svg('line', { x1: from, x2: to, y1: y - 5, y2: y - 5, stroke: MEASURED, 'stroke-width': 6 }));
+      out.append(svg('line', { x1: from, x2: to, y1: y - 5, y2: y - 5, class: 'bar', 'stroke-width': 6 }));
     }
-    if (!zero) out.append(svg('circle', { cx: x(spec.measured), cy: y - 5, r: 5.5, fill: MEASURED, class: 'dot' }));
-    if (spec.theory !== null) out.append(svg('path', { d: `M${x(spec.theory) - 6} 3h12l-6 11z`, fill: THEORY }));
+    if (!zero) out.append(svg('circle', { cx: x(spec.measured), cy: y - 5, r: 5.5, class: 'dot' }));
+    if (spec.theory !== null) out.append(svg('path', { d: `M${x(spec.theory) - 6} 3h12l-6 11z`, class: 'tip' }));
     holder.replaceChildren(out);
   }
   new ResizeObserver(draw).observe(holder);
