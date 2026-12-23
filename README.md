@@ -127,3 +127,7 @@ uv run pytest -q -m slow       # long Monte Carlo checks
 ```
 
 `tools/sdr_web_reference.mjs` regenerates the sdr-web results. It needs Node and a clone of that repository.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
