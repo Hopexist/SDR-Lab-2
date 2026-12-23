@@ -333,10 +333,12 @@ const checks = {
     const r = await open(base, { width: 375, height: 812 });
     await r.until(`document.querySelector('#player canvas')`);
     const bottom = await r.run(`document.querySelector('#player canvas').getBoundingClientRect().bottom`);
-    const rows = await r.run(`new Set([...document.querySelectorAll('nav a:not(.brand)')].filter((a) => a.getClientRects().length).map((a) => a.offsetTop)).size`);
-    assert(rows === 1, `on a phone the menu takes ${rows} rows`);
     assert(bottom <= 812, `on a phone the picture ends at ${bottom} px, below the first screen`);
     await r.close();
+    const s = await open(base, { width: 360 });
+    const rows = await s.run(`new Set([...document.querySelectorAll('nav a:not(.brand)')].filter((a) => a.getClientRects().length).map((a) => a.offsetTop)).size`);
+    assert(rows === 1, `on a phone the menu takes ${rows} rows`);
+    await s.close();
   },
 
   async 'plots use the colors of the theme, also right after it changes'(base) {
