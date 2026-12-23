@@ -11,6 +11,7 @@ short report.
 - [x] Phase 5: remaining impairments and the BER study
 - [x] Phase 6: README, CI and cross-check with sdr-web
 - [x] Phase 7: website that runs this package in the browser
+- [ ] Phase 8: website redesign
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -310,6 +311,29 @@ NumPy 2.5.5.
 - **Pyodide falls back to a public CDN** when a file is missing. `site/js/worker.js` turns that off.
 
 Not checked: Firefox, Safari, real phones and screen readers, or the speed of GitHub Pages itself.
+
+## Phase 8: website redesign
+
+Same pages and same Python, with a clearer layout. The site still looks related to sdr-web (header, title font, colors),
+but no longer matches it page for page.
+
+Ideas taken from public references, as patterns only: thin lines instead of boxes and one accent color (Linear and
+Tinybird on Refero Styles), key numbers in a strip with a compact settings panel (Coinbase and Airtable on Mobbin),
+instrument scales (car dashboards on Cosmos), and lines that draw in (Revolut on 60fps). Awwwards could not be read.
+
+Build:
+1. A scale that shows a measurement, its 95% interval and theory together. BER on a log scale, output SNR in dB.
+2. One framed layout for every page. In the lab, results start near the top and Run stays in view.
+3. BER page: the same strip for the latest point, and a marker on the point being measured.
+4. Home: one constellation that steps through the receiver, first with a saved frame, then with your own run.
+5. Motion: dots move from stage to stage and lines draw in. Off when the visitor asks for reduced motion.
+
+Rules:
+- Numbers never count up, because that would show values nobody measured.
+- Moving dots are drawn between two measured positions of the same symbol, and stop on the measured ones.
+- No new dependencies and no change to `src/`.
+
+Done when every Phase 7 browser test still passes, plus tests for the scale, the stage player and reduced motion.
 
 ## Checked before planning
 
