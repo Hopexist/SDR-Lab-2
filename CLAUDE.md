@@ -5,13 +5,15 @@
 A software-defined radio in simulation, as a Python library: AM, FM and QPSK modulators and demodulators, a channel
 with noise and impairments, and Monte Carlo BER curves plotted against theory. No radio hardware.
 
-**Status:** all planned phases (0 to 6) are done. The equations, pass limits and measured results are in
+**Status:** phases 0 to 6 are done; Phase 7 is the website. The equations, pass limits and measured results are in
 [docs/PLAN.md](docs/PLAN.md). Anything new, such as real IQ recordings, needs its own phase there first.
 
 **Relation to [sdr-web](https://github.com/Hopexist/sdr-web):** that repo is the finished browser version (plain JS, live
-site). This one is the Python reference: vectorized, scriptable, with publication-quality figures. Don't rebuild the
-website here. The two implementations are independent, so agreement between them is evidence that both are right; don't
-port sdr-web's code line for line.
+site). This one is the Python reference: vectorized, scriptable, with publication-quality figures. The two DSP
+implementations are independent, so agreement between them is evidence that both are right; don't port sdr-web's DSP.
+
+**The website in `site/`** looks like sdr-web and reuses its CSS and UI code, but it runs this Python package in the
+browser with Pyodide. It never contains DSP: not in JavaScript, and not as a second Python copy.
 
 ## Goals, in order
 
@@ -30,6 +32,8 @@ port sdr-web's code line for line.
 ## Stack
 
 - Python 3.11+, managed with `uv`. Runtime: numpy, matplotlib. Dev: pytest, ruff, scipy.
+- Website only: Pyodide, pinned by version and checksum in `tools/build_site.py` and served from the site itself. Plain
+  HTML, CSS and JS, no build framework and no npm packages.
 - **scipy is a test reference only.** Filters, RRC taps, Welch PSD and sync loops in `src/` are written from scratch.
   `numpy.fft` is allowed (the FFT from scratch lives in fft-lab).
 
@@ -41,6 +45,8 @@ uv run pytest -q                         # fast tests, before every commit
 uv run pytest -q -m slow                 # long Monte Carlo checks, before closing a phase
 uv run ruff check .                      # lint
 uv run python examples/ber_qpsk.py       # regenerate one script's figures into docs/img/
+uv run python tools/build_site.py        # build the website into _site/
+node tools/check_site.mjs                # browser tests of _site/, with Chrome and no npm packages
 ```
 
 ## Layout
@@ -59,6 +65,8 @@ src/sdrsim/
   plotting.py   the only module that imports matplotlib
 examples/       one script per figure
 tests/
+site/           the website; site/py/bridge.py is the only Python in it, and only calls sdrsim
+tools/          website build and browser tests, sdr-web reference results
 tests/data/     results of sdr-web, made by tools/sdr_web_reference.mjs (needs Node and a clone)
 docs/           PLAN.md, img/
 ```
@@ -76,6 +84,7 @@ docs/           PLAN.md, img/
 7. Gray QPSK: bit 0 -> +, bit 1 -> -; first bit on I, second on Q.
 8. Public functions have type hints and a docstring giving units and the equation used.
 9. DSP modules never plot, print or read files.
+10. The website shows only numbers that Python measured, each BER with its seed and error count.
 
 ## Testing rules
 
@@ -107,10 +116,10 @@ name the ones used in each phase report.
 | Finding callers, impact | graphify | grep |
 | Closing a phase | code-review, simplify; ecc, agent-skills | review the diff by hand |
 
-The UI skills from the web projects (impeccable, ui-ux-pro-max, animate, taste-skill) don't apply: there is no UI here.
+The UI skills from the web projects (impeccable, ui-ux-pro-max, animate, taste-skill) apply to `site/` only.
 
 ## Git
 
 - Small commits with imperative messages, tests green before each one.
-- Don't commit `.venv/`, caches or raw sweep output. Figures in `docs/img/` are committed.
+- Don't commit `.venv/`, `_site/`, Pyodide, caches or raw sweep output. Figures in `docs/img/` are committed.
 - No pull requests unless asked.

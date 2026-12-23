@@ -10,6 +10,7 @@ short report.
 - [x] Phase 4: QPSK waveform and synchronization
 - [x] Phase 5: remaining impairments and the BER study
 - [x] Phase 6: README, CI and cross-check with sdr-web
+- [ ] Phase 7: website that runs this package in the browser
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -265,6 +266,27 @@ A review of the earlier phases found three bugs, now fixed and tested:
 Figures and numbers from the full receiver were measured again. Only 0 dB moved noticeably (3.35 to 3.66 dB), where the
 result depends on how many frames slip.
 
+## Phase 7: website that runs this package in the browser
+
+A static site in `site/` with the look of sdr-web. The two DSP implementations stay independent: this one runs `sdrsim`
+itself, built from `src/`, in Pyodide.
+
+Build:
+1. `tools/build_site.py`: wheel from `src/`, pinned Pyodide files checked against their SHA-256, saved example results.
+2. `site/py/bridge.py`: settings in, arrays and counts out. It only calls `sdrsim`.
+3. A module worker that runs Python, so the page never freezes. Stop waits briefly for the current point, then restarts
+   Python and keeps the finished points.
+4. Pages: Home, Live lab, BER, Results, How it works. Text, figures and a saved example show before Python loads.
+5. `tools/check_site.mjs`: browser tests over the DevTools protocol. `pages.yml`: build, check, deploy.
+
+Done when:
+- The same settings and seed give the same error counts in the browser and on the desktop, and any other difference is
+  explained.
+- Every page works with the keyboard, at 375 px, in light and dark, and on a slow connection.
+- Load time is measured and reported.
+
+Pyodide is served from the site rather than a CDN, so the site makes no third-party requests, as sdr-web promises.
+
 ## Checked before planning
 
 A throwaway numpy prototype confirmed the noise conventions and formulas above (seed 1, 4 million bits per BER point):
@@ -285,5 +307,5 @@ One BER point took about 0.2 s without pulse shaping, so AWGN sweeps down to abo
 
 ## Out of scope for now
 
-16-QAM and 8-PSK, coding, OFDM, equalizers, fixed-point receivers and a web UI (sdr-web has all of these); real IQ
-recordings, which would be the most interesting extension because sdr-web doesn't have them.
+16-QAM and 8-PSK, coding, OFDM, equalizers and fixed-point receivers (sdr-web has all of these); real IQ recordings,
+which would be the most interesting extension because sdr-web doesn't have them.
