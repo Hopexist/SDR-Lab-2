@@ -1,6 +1,7 @@
 # Software-defined radio in simulation
 
 [![tests](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/tests.yml/badge.svg)](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/tests.yml)
+[![website](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/pages.yml)
 
 AM, FM and QPSK radios in Python, a channel that damages the signal the way real ones do, and bit error rate (BER)
 curves checked against theory. The filters, modulators and synchronization loops are written from scratch in NumPy.
@@ -114,10 +115,23 @@ All with seed 1. BER rows give the number of errors counted.
 
 ## Website
 
-`site/` is a static site that loads this package into the browser with [Pyodide](https://pyodide.org/). It has a live lab
-for AM, FM and QPSK, and a page that measures BER against theory. JavaScript only draws; every number comes from
-`sdrsim`. With the same seed and settings, error counts match desktop Python exactly. Its look is related to
-[sdr-web](https://hopexist.github.io/sdr-web/), the JavaScript version.
+[![The live lab after a QPSK run: 15 errors in 4,000 bits at 6 dB, with the measurement and theory on one scale, and four constellations](docs/website.png)](https://hopexist.github.io/Software-defined-radio-in-simulation/lab.html)
+
+*The live lab after one run with seed 1: 15 errors in 4,000 bits.*
+
+`site/` is a static site that loads this package into the browser with [Pyodide](https://pyodide.org/):
+
+- **[Live lab](https://hopexist.github.io/Software-defined-radio-in-simulation/lab.html):** damage an AM, FM or QPSK
+  signal and see what the receiver gets back.
+- **[BER](https://hopexist.github.io/Software-defined-radio-in-simulation/ber.html):** measure error rates against
+  theory, with 95% intervals.
+- **[Results](https://hopexist.github.io/Software-defined-radio-in-simulation/results.html):** every figure in this
+  repository, explained.
+
+JavaScript only draws; every measurement comes from `sdrsim`. With the same seed and settings, error counts match desktop
+Python exactly. There are no trackers, and nothing you enter is sent anywhere. It has been tested in Chrome only.
+
+To build and test it yourself:
 
 ```
 uv run python tools/build_site.py
