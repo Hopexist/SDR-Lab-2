@@ -10,7 +10,7 @@ short report.
 - [x] Phase 4: QPSK waveform and synchronization
 - [x] Phase 5: remaining impairments and the BER study
 - [x] Phase 6: README, CI and cross-check with sdr-web
-- [ ] Phase 7: website that runs this package in the browser
+- [x] Phase 7: website that runs this package in the browser
 
 The first BER curve comes early, on purpose. It proves the noise scaling, which everything after it depends on.
 
@@ -286,6 +286,30 @@ Done when:
 - Load time is measured and reported.
 
 Pyodide is served from the site rather than a CDN, so the site makes no third-party requests, as sdr-web promises.
+
+Result: all met in headless Chrome, with Pyodide 314.0.8 (Python 3.14, NumPy 2.4.6) against desktop Python 3.13 and
+NumPy 2.5.5.
+
+- **Same numbers:** 37 runs (lab and BER, seeds 1 to 9) gave equal error counts, 181,095 errors in 8,412,000 bits. Of the
+  other numbers, 128 of about 122,700 differ, by at most 7e-14 relative: the two builds round the last digit of sums and
+  math functions differently.
+- **Load time** of the Live lab until Python is ready, median of 3, on a local server that limits speed and compresses
+  like GitHub Pages. 9.5 MB are sent the first time.
+
+| Connection | First visit | Next page |
+|---|---|---|
+| No limit | 2.9 s | 2.8 s |
+| 50 Mbit/s, 20 ms | 4.4 s | 2.7 s |
+| 10 Mbit/s, 40 ms | 10.5 s | 2.7 s |
+| 1.6 Mbit/s, 150 ms (one run) | 53 s | |
+
+- On the slowest one, text shows after 0.6 s and the saved example after 2.6 s.
+- **Responsive:** the longest pause between frames was 51 ms, with Python loading and running.
+- **Bug found in `welch`:** it made a view of every window offset, 3.3 GB for the FM lab, which 32-bit Python can't
+  address. It now indexes only the windows it uses, with identical results.
+- **Pyodide falls back to a public CDN** when a file is missing. `site/js/worker.js` turns that off.
+
+Not checked: Firefox, Safari, real phones and screen readers, or the speed of GitHub Pages itself.
 
 ## Checked before planning
 

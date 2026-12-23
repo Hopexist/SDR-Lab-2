@@ -6,6 +6,8 @@ AM, FM and QPSK radios in Python, a channel that damages the signal the way real
 curves checked against theory. The filters, modulators and synchronization loops are written from scratch in NumPy.
 There is no radio hardware.
 
+**Live site:** <https://hopexist.github.io/Software-defined-radio-in-simulation/> runs this package in your browser.
+
 ![QPSK receiver, stage by stage](docs/img/qpsk_stages.png)
 
 *One QPSK frame with a frequency offset, half a symbol of delay and a phase error, as each receiver stage fixes it.*
@@ -109,6 +111,19 @@ All with seed 1. BER rows give the number of errors counted.
   - Error rates agree in nine cases, including both full receivers in phase noise.
   - This receiver decodes a noisy transmission made by sdr-web without errors.
 - **Reproducibility:** fixed seeds, and automatic tests on every push.
+
+## Website
+
+`site/` is a static site that loads this package into the browser with [Pyodide](https://pyodide.org/). It has a live lab
+for AM, FM and QPSK, and a page that measures BER against theory. JavaScript only draws; every number comes from
+`sdrsim`. With the same seed and settings, error counts match desktop Python exactly. It shares its design with
+[sdr-web](https://hopexist.github.io/sdr-web/), the JavaScript version.
+
+```
+uv run python tools/build_site.py
+uv run python -m http.server --directory _site
+node tools/check_site.mjs          # browser tests: needs Node 22 and Chrome
+```
 
 ## Limitations
 
