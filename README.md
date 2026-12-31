@@ -1,7 +1,7 @@
 # Software-defined radio in simulation
 
-[![tests](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/tests.yml/badge.svg)](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/tests.yml)
-[![website](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Hopexist/Software-defined-radio-in-simulation/actions/workflows/pages.yml)
+[![tests](https://github.com/Hopexist/SDR-Lab-2/actions/workflows/tests.yml/badge.svg)](https://github.com/Hopexist/SDR-Lab-2/actions/workflows/tests.yml)
+[![website](https://github.com/Hopexist/SDR-Lab-2/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Hopexist/SDR-Lab-2/actions/workflows/pages.yml)
 
 AM, FM and QPSK radios in Python, a channel that damages the signal the way real ones do, and bit error rate (BER)
 curves checked against theory. The filters, modulators and synchronization loops are written from scratch in NumPy.
@@ -10,7 +10,7 @@ There is no radio hardware.
 In a software-defined radio, a program does the work that circuits do in an ordinary one. This project simulates the
 whole link: it turns bits into a signal, adds noise and other faults, and recovers the bits.
 
-**Live site:** <https://hopexist.github.io/Software-defined-radio-in-simulation/> runs this package in your browser. New
+**Live site:** <https://hopexist.github.io/SDR-Lab-2/> runs this package in your browser. New
 to radio? The home page explains the ideas in plain words.
 
 ![QPSK receiver, stage by stage](docs/img/qpsk_stages.png)
@@ -125,21 +125,21 @@ All with seed 1. BER rows give the number of errors counted.
 
 ## Website
 
-[![The live lab after a QPSK run: 15 errors in 4,000 bits at 6 dB, with the measurement and theory on one scale, and four constellations](docs/website.png)](https://hopexist.github.io/Software-defined-radio-in-simulation/lab.html)
+[![The live lab after a QPSK run: 15 errors in 4,000 bits at 6 dB, with the measurement and theory on one scale, and four constellations](docs/website.png)](https://hopexist.github.io/SDR-Lab-2/lab.html)
 
 *The live lab after one run with seed 1: 15 errors in 4,000 bits.*
 
 `site/` is a static site that loads this package into the browser with [Pyodide](https://pyodide.org/):
 
-- **[Home](https://hopexist.github.io/Software-defined-radio-in-simulation/):** what an SDR is, and one message followed
+- **[Home](https://hopexist.github.io/SDR-Lab-2/):** what an SDR is, and one message followed
   through the receiver.
-- **[Live lab](https://hopexist.github.io/Software-defined-radio-in-simulation/lab.html):** damage an AM, FM or QPSK
+- **[Live lab](https://hopexist.github.io/SDR-Lab-2/lab.html):** damage an AM, FM or QPSK
   signal and see what the receiver gets back.
-- **[BER](https://hopexist.github.io/Software-defined-radio-in-simulation/ber.html):** measure error rates against
+- **[BER](https://hopexist.github.io/SDR-Lab-2/ber.html):** measure error rates against
   theory, with 95% intervals.
-- **[Results](https://hopexist.github.io/Software-defined-radio-in-simulation/results.html):** every figure in this
+- **[Results](https://hopexist.github.io/SDR-Lab-2/results.html):** every figure in this
   repository, explained.
-- **[How it works](https://hopexist.github.io/Software-defined-radio-in-simulation/how.html):** each stage in plain words,
+- **[How it works](https://hopexist.github.io/SDR-Lab-2/how.html):** each stage in plain words,
   with links to its code.
 
 JavaScript only draws; every measurement comes from `sdrsim`. With the same seed and settings, error counts match desktop

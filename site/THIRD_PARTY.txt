@@ -1,4 +1,4 @@
-This site's own code is MIT licensed: https://github.com/Hopexist/Software-defined-radio-in-simulation/blob/main/LICENSE
+This site's own code is MIT licensed: https://github.com/Hopexist/SDR-Lab-2/blob/main/LICENSE
 
 It also serves these, unmodified:
 

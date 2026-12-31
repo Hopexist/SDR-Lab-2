@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).parents[1]
 SITE = ROOT / "site"
 PAGES = sorted(SITE.glob("*.html"))
-REPO = "https://github.com/Hopexist/Software-defined-radio-in-simulation"
+REPO = "https://github.com/Hopexist/SDR-Lab-2"
 
 
 def text(path):
